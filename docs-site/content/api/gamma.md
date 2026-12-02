@@ -146,7 +146,7 @@ job = call("POST", "/v1/jobs", {
     "name": "expense-limit",
     "tier": "private",
     "acceptance": {"min_accuracy": 0.9, "min_brier_improvement": 0},
-    "allow_training_data_export": False,
+    "allow_training_data_export": True,  # required: lets Zils workers read the data to train
 })["job"]
 ```
 
