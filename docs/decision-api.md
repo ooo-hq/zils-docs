@@ -31,6 +31,9 @@ use your Zils API key. Key-management endpoints use the access token of your
 signed-in session. You can also create and revoke keys in the
 [Zils dashboard](https://zils.ai/train). A revoked key cannot authorize new requests.
 
+Without an account, a Bittensor hotkey with gamma credit signs each request with
+btauth/1 instead of sending a key; see [pay with gamma](/api/gamma).
+
 An API key identifies your account. Select a model using its ID or an alias such
 as `zils-shared`. Shared models and private models available to your account appear
 in `GET /v1/models`; unknown and unauthorized model names both return 404.
