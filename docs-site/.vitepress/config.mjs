@@ -62,6 +62,7 @@ export default defineConfig({
         { text: 'Rank options · SDK', link: '/sdks/ranking' },
         { text: 'Send images with a decision', link: '/api/images' },
         { text: 'API reference & bulk jobs', link: '/api/reference' },
+        { text: 'Pay with gamma (Bittensor)', link: '/api/gamma' },
       ] },
       { text: 'Models & source', collapsed: true, items: [
         { text: 'z3 model line', link: '/getting-started/models' },

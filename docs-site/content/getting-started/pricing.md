@@ -16,6 +16,9 @@ share its balance. The first paid top-up includes one training run: it covers th
 $2 minimum without using purchased credit, and tokens above that are charged. There
 are no subscriptions or automatic recharges.
 
+A Bittensor hotkey can pay with gamma instead of an account: 1 gamma buys $1.00 of credit
+at the same prices. See [pay with gamma](/api/gamma).
+
 ## What counts as an input token
 
 A decision request is charged for its logical input: the shared `state` once, plus

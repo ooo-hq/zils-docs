@@ -45,6 +45,7 @@ You can start with an available model without training anything. An **adapter** 
 | --- | --- |
 | An account | [Get started](https://zils.ai/sign-in) with Google or an email link; anyone can sign up |
 | Hosted decisions | An API key; see the [quickstart](/getting-started/quickstart) |
+| Pay from a Bittensor hotkey | Gamma on subnet 127, no account or API key; see [pay with gamma](/api/gamma) |
 | Training | On the website, the CLI, a coding agent over MCP, or `zils fit train`; open tier free, private $0.20 per million tokens. See the [training workflow](/training/shared-queue) |
 | Price | $0.06 per million input tokens, output free. Prepaid top-ups start at $5. See [pricing and limits](/getting-started/pricing) |
 | SDKs and CLI | `npm install -g @zils/cli` and `npm install @zils/sdk` (TypeScript, 0.4.18); the Python SDK is available from source. See [SDKs and CLI](/sdks/overview) |

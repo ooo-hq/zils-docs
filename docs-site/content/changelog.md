@@ -5,6 +5,14 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
+## Pay with gamma
+
+December 2, 2026
+
+A Bittensor hotkey can now pay for Zils decisions and training with gamma on subnet 127,
+with no account or API key: spend gamma at the Zils service hotkey, then sign each request
+with the hotkey. Prices are the same as for accounts. See [pay with gamma](/api/gamma).
+
 ## Open sign-up
 
 November 9, 2026
