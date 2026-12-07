@@ -56,18 +56,39 @@ Oversized inputs are rejected, not truncated.
 
 ## Base channels
 
-Each pool has `stable` and `latest` channels. `stable` is the default; `latest` is
-opt-in. A job resolves its channel to an exact profile when it is created, so later
-channel updates never change that job or its accepted model.
+Hosted training offers two base channels for z3-mini:
 
-To pin a base when creating a job with `POST /v1/jobs`, add these fields:
+- **`stable`**, the default, is the founding baseline `d3-mini-4.5b-v1`.
+- **`latest`** is opt-in. It is a weekly z3-mini soup release that Zils selects by
+  hand and moves forward from time to time. Each selection is its own immutable
+  profile named by week, such as `d3-mini-4.5b-2026w49`, with its weights pinned
+  to an exact revision of
+  [`zils-ai/z3-mini-weekly`](https://huggingface.co/zils-ai/z3-mini-weekly) and
+  `d3-mini-4.5b-v1` recorded as its parent.
+
+`GET https://training.zils.ai/v1/config` lists the exact profile behind each channel
+under `channels`. A job resolves its channel to that profile when it is created, so
+later channel moves never change the job or its accepted model.
+
+Soups are stronger general bases, but they can calibrate differently: in Zils's
+tests, adapters trained on soup releases scored a slightly worse Brier score on
+average than adapters trained on stable. Every run is still judged against its
+own base on your held-out examples, and only a model that passes your bars is
+delivered. Stay on `stable` when probability quality matters most, or train the
+same data on both channels and compare the results. Train image models on
+`stable`.
+
+To choose a base when creating a job with `POST /v1/jobs`, add the channel and,
+optionally, the exact profile from `/v1/config`:
 
 ```json
-{"pool":"d3-mini","base_channel":"stable","model":"d3-mini-4.5b-v1"}
+{"base_channel":"latest","model":"d3-mini-4.5b-2026w49"}
 ```
 
-The exact `model` stops a channel change between discovery and job creation from
-selecting a different base. All supplied fields must agree; unknown, disabled and
+The exact `model` stops a channel move between discovery and job creation from
+selecting a different base. Supplied fields must agree; unknown, disabled and
 unavailable choices are rejected. The [CLI](/training/cli) takes the same values as
-`--pool`, `--base-channel` and `--model`. Trained models do not follow a channel
+`--base-channel` and `--model`. The SDK and CLI check profiles against a list
+built into each release, so update them when `latest` moves. Zils SDK and CLI
+0.4.24 know `d3-mini-4.5b-2026w49`. Trained models do not follow a channel
 automatically; see [model versions](/training/versions) to move one to a new base.

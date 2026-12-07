@@ -5,6 +5,17 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
+## Latest base channel
+
+December 7, 2026
+
+Training runs can now use `"base_channel": "latest"` to train on a hand-picked weekly
+z3-mini soup instead of the founding baseline. The first selection is
+`d3-mini-4.5b-2026w49`, the week-49 soup in
+[`zils-ai/z3-mini-weekly`](https://huggingface.co/zils-ai/z3-mini-weekly). `stable`
+stays the default. Use SDK and CLI 0.4.24 or later. See
+[base channels](/getting-started/models#base-channels).
+
 ## Pay with gamma
 
 December 2, 2026
