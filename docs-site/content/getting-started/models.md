@@ -88,7 +88,8 @@ optionally, the exact profile from `/v1/config`:
 The exact `model` stops a channel move between discovery and job creation from
 selecting a different base. Supplied fields must agree; unknown, disabled and
 unavailable choices are rejected. The [CLI](/training/cli) takes the same values as
-`--base-channel` and `--model`. The SDK and CLI check profiles against a list
-built into each release, so update them when `latest` moves. Zils SDK and CLI
-0.4.24 know `d3-mini-4.5b-2026w49`. Trained models do not follow a channel
+`--base-channel` and `--model`. Use Zils SDK and CLI 0.4.25 or later: they
+accept each new weekly profile the service lists, as long as its weights are in
+`zils-ai/z3-mini-weekly` at an exact commit with `d3-mini-4.5b-v1` as its parent.
+Earlier versions accept only the weekly profiles built into them. Trained models do not follow a channel
 automatically; see [model versions](/training/versions) to move one to a new base.

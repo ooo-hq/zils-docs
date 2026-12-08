@@ -5,6 +5,15 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
+## SDK and CLI 0.4.25
+
+December 8, 2026
+
+The Zils SDK, CLI and MCP server accept each new weekly profile the `latest`
+channel moves to, without a new release, within fixed bounds: weights in
+`zils-ai/z3-mini-weekly` at an exact commit, with `d3-mini-4.5b-v1` as the parent.
+Install with `npx -y @zils/cli@0.4.25`. See [base channels](/getting-started/models#base-channels).
+
 ## Latest base channel
 
 December 7, 2026
