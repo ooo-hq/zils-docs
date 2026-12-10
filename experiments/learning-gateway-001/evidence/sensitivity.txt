@@ -1,0 +1,7 @@
+== fit bar 0.995
+adapter  cutoff 0.9631618912780644  calibration rows at/above 179  answers 0.359  agreement on answered 0.986
+stock    cutoff 0.8967974345492484  calibration rows at/above 96  answers 0.193  agreement on answered 0.979
+zero_shot cutoff 0.99  calibration rows at/above 130  answers 0.261  agreement on answered 0.992
+tfidf    cutoff 0.9534614333440081  calibration rows at/above 22  answers 0.031  agreement on answered 0.871
+adapter minus zero_shot answered +0.098 [+0.073, +0.123]
+adapter minus tfidf answered +0.328 [+0.297, +0.357]

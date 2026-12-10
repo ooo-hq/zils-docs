@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 import { downloads } from '../pages.mjs';
 import { codeThemes, codeLabels } from './code-theme.mjs';
 
-const jsonlDownloads = new Set(downloads.filter(file => file.endsWith('.jsonl')).map(file => `/downloads/${file}`));
+const pageLikeDownloads = new Set(downloads.filter(file => /\.(jsonl|py)$/.test(file)).map(file => `/downloads/${file}`));
 
 export default defineConfig({
   srcDir: '.generated',
@@ -10,8 +10,8 @@ export default defineConfig({
   description: 'Understand Zils and integrate decision models. Starting paths for developers, miners, validators and researchers.',
   lang: 'en-US',
   cleanUrls: true,
-  // VitePress treats .jsonl as page URLs; check.mjs validates these actual files.
-  ignoreDeadLinks: [url => jsonlDownloads.has(url)],
+  // VitePress treats .jsonl and .py as page URLs; check.mjs validates these actual files.
+  ignoreDeadLinks: [url => pageLikeDownloads.has(url)],
   appearance: true,
   markdown: {
     theme: codeThemes,
@@ -60,6 +60,7 @@ export default defineConfig({
       { text: 'Build with Zils', items: [
         { text: 'SDKs, CLI and MCP', link: '/sdks/overview' },
         { text: 'Rank options · SDK', link: '/sdks/ranking' },
+        { text: 'Learning gateway', link: '/getting-started/learning-gateway' },
         { text: 'Send images with a decision', link: '/api/images' },
         { text: 'API reference & bulk jobs', link: '/api/reference' },
         { text: 'Pay with gamma (Bittensor)', link: '/api/gamma' },
@@ -91,6 +92,7 @@ export default defineConfig({
         { text: 'Tuned open models & B300', link: '/research/open-models' },
         { text: 'Experiment history', link: '/research/experiment-history' },
         { text: 'Public JevBench comparison', link: '/research/jevbench' },
+        { text: 'Learning gateway test', link: '/research/learning-gateway-test' },
         { text: 'Product matching', link: '/research/commerce' },
         { text: 'Commerce reproduction', link: '/research/commerce-reproduction' },
         { text: 'Queued training pilot', link: '/research/queue-pilot' },
