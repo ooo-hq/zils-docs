@@ -12,7 +12,7 @@ You do not label anything. Your provider's answers are the training data.
 ## What you need
 
 - A Zils account. Sign in at [zils.ai](https://zils.ai/sign-in).
-- An app that already calls OpenAI, Claude, Gemini, Jev or OpenRouter.
+- An app that already calls OpenAI, Claude, Gemini, Jev, OpenRouter or Vercel's AI Gateway.
 - Credit on your Zils account for comparison calls, training and answers. See [cost](#cost).
 
 ## 1. Get your address
@@ -20,7 +20,7 @@ You do not label anything. Your provider's answers are the training data.
 Open [zils.ai/gateway](https://zils.ai/gateway) and choose your provider. Zils gives you an address of this shape:
 
 ```text
-https://training.zils.ai/relay/<your id>/v1     # OpenAI and OpenRouter clients
+https://training.zils.ai/relay/<your id>/v1     # OpenAI, OpenRouter and Vercel AI Gateway clients
 https://training.zils.ai/relay/<your id>        # Claude, Gemini and Jev clients
 ```
 
@@ -64,7 +64,17 @@ model_list:
 
 For Claude, use the address without `/v1`. For Gemini, add `/v1beta` to it, because LiteLLM does not add the version itself.
 
-With the Vercel AI SDK, use the provider's own package (`@ai-sdk/openai`, `@ai-sdk/anthropic` or `@ai-sdk/google`) with the address as its `baseURL`. Requests sent through the AI SDK's `gateway` provider go to Vercel's AI Gateway and cannot pass through Zils.
+With the Vercel AI SDK, use the provider's own package (`@ai-sdk/openai`, `@ai-sdk/anthropic` or `@ai-sdk/google`) with the address as its `baseURL`. The AI SDK's built-in `gateway` provider speaks Vercel's own protocol and cannot pass through Zils.
+
+### Vercel's AI Gateway
+
+If your app calls Vercel's AI Gateway at `https://ai-gateway.vercel.sh`, choose **Vercel AI Gateway** as your provider and use your address in its place. Keep your AI Gateway key and its model names (`openai/…`, `anthropic/…`):
+
+- OpenAI-format clients (OpenAI SDKs, the AI SDK's `createOpenAI`, LangChain, Instructor) take the address ending in `/v1`, with your AI Gateway key in `OPENAI_API_KEY`.
+- The Anthropic libraries take the address without `/v1`, with your AI Gateway key in `ANTHROPIC_API_KEY`.
+- Jev's System One goes to `<address without /v1>/typesafe/v1/systemone`, as it does on AI Gateway.
+
+Decision models called through AI Gateway's `/v1/decisions` pass through Zils but are not learned yet.
 
 Everything passes through, including streaming, tools, images and embeddings. Zils only learns from and answers a request when all of these hold:
 
