@@ -49,7 +49,22 @@ reply = client.responses.parse(
 print(reply.output_parsed.intent)
 ```
 
-The gateway page has the same step for the OpenAI SDKs, Anthropic, Google Gen AI, the Vercel AI SDK, LangChain, LlamaIndex, Instructor, the Jev SDKs and cURL.
+The gateway page has the same step for the OpenAI SDKs, Anthropic, Google Gen AI, the Vercel AI SDK, LangChain, LlamaIndex, Instructor, LiteLLM, the Jev SDKs and cURL.
+
+If your team runs a LiteLLM proxy, set the address as the model's `api_base` in `config.yaml`, and every app that calls that model through the proxy goes through the gateway:
+
+```yaml
+model_list:
+  - model_name: intent  # the name your apps already call
+    litellm_params:
+      model: openai/gpt-6.1-sol
+      api_base: https://training.zils.ai/relay/<your id>/v1
+      api_key: os.environ/OPENAI_API_KEY
+```
+
+For Claude, use the address without `/v1`. For Gemini, add `/v1beta` to it, because LiteLLM does not add the version itself.
+
+With the Vercel AI SDK, use the provider's own package (`@ai-sdk/openai`, `@ai-sdk/anthropic` or `@ai-sdk/google`) with the address as its `baseURL`. Requests sent through the AI SDK's `gateway` provider go to Vercel's AI Gateway and cannot pass through Zils.
 
 Everything passes through, including streaming, tools, images and embeddings. Zils only learns from and answers a request when all of these hold:
 
