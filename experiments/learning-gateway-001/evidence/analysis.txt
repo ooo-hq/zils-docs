@@ -1,0 +1,27 @@
+rows scored by every arm: {'calibration': 574, 'test': 992} of {'calibration': 574, 'test': 992}
+
+== target 0.99
+adapter  agreement 0.810  cutoff 0.9572245458750437  answers 0.385  agreement on answered 0.987
+stock    agreement 0.702  cutoff 0.8619773600618197  answers 0.253  agreement on answered 0.972
+zero_shot agreement 0.786  cutoff 0.98  answers 0.296  agreement on answered 0.993
+tfidf    agreement 0.551  cutoff 0.9534614333440081  answers 0.031  agreement on answered 0.871
+
+== target 0.98
+adapter  agreement 0.810  cutoff 0.9236329123646463  answers 0.476  agreement on answered 0.970
+stock    agreement 0.702  cutoff 0.8604333936036229  answers 0.256  agreement on answered 0.969
+zero_shot agreement 0.786  cutoff 0.9  answers 0.444  agreement on answered 0.968
+tfidf    agreement 0.551  cutoff 0.9534614333440081  answers 0.031  agreement on answered 0.871
+
+== target 0.95
+adapter  agreement 0.810  cutoff 0.8408347299452351  answers 0.615  agreement on answered 0.938
+stock    agreement 0.702  cutoff 0.7932888844806198  answers 0.354  agreement on answered 0.937
+zero_shot agreement 0.786  cutoff 0.8  answers 0.580  agreement on answered 0.927
+tfidf    agreement 0.551  cutoff 0.9454065264417343  answers 0.036  agreement on answered 0.833
+
+== adapter minus arm, test, target 0.99 (95% paired bootstrap, cutoffs fixed)
+vs stock   answered  +0.132 [+0.105, +0.158]
+vs stock   agreement +0.109 [+0.083, +0.134]
+vs zero_shot answered  +0.089 [+0.064, +0.114]
+vs zero_shot agreement +0.024 [+0.000, +0.046]
+vs tfidf   answered  +0.354 [+0.323, +0.384]
+vs tfidf   agreement +0.259 [+0.227, +0.291]

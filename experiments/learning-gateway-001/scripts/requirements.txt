@@ -1,0 +1,4 @@
+anthropic
+scikit-learn
+pytest
+zils  # the Zils CLI, for score_zils.py and training

@@ -1,0 +1,93 @@
+---
+title: Learning gateway
+description: Point your app at a Zils address instead of your LLM provider. Zils learns your provider's answers to repeated fixed-answer questions and answers the ones it is sure of.
+---
+
+# Learning gateway
+
+The learning gateway gives your app an address to use in place of your LLM provider's. Every request still goes to your provider, with your own key, and comes back unchanged. When a request asks a question with a fixed set of answers (a label, a yes/no, a choice from a list), Zils can save your provider's answer, train a small model on those answers, and later answer the cases that model is sure of, so those calls never reach your provider.
+
+You do not label anything. Your provider's answers are the training data.
+
+## What you need
+
+- A Zils account. Sign in at [zils.ai](https://zils.ai/sign-in).
+- An app that already calls OpenAI, Claude, Gemini, Jev or OpenRouter.
+- Credit on your Zils account for comparison calls, training and answers. See [cost](#cost).
+
+## 1. Get your address
+
+Open [zils.ai/gateway](https://zils.ai/gateway) and choose your provider. Zils gives you an address of this shape:
+
+```text
+https://training.zils.ai/relay/<your id>/v1     # OpenAI and OpenRouter clients
+https://training.zils.ai/relay/<your id>        # Claude, Gemini and Jev clients
+```
+
+Each address passes requests to the one provider you chose. Treat it as private: anyone who has it can send requests that count against your account.
+
+## 2. Point your app at it
+
+Change the base URL and nothing else. Your app keeps sending its own provider key, which is used to pass the request on and is never saved.
+
+```python
+from typing import Literal
+from openai import OpenAI
+from pydantic import BaseModel
+
+client = OpenAI(base_url="https://training.zils.ai/relay/<your id>/v1")
+
+class Ticket(BaseModel):
+    intent: Literal["refund", "shipping", "other"]
+
+reply = client.responses.parse(
+    model="gpt-6.1-sol",  # the model you already use
+    instructions="Pick the intent of the customer message.",
+    input="Where is my order?",
+    text_format=Ticket,
+)
+print(reply.output_parsed.intent)
+```
+
+The gateway page has the same step for the OpenAI SDKs, Anthropic, Google Gen AI, the Vercel AI SDK, LangChain, LlamaIndex, Instructor, the Jev SDKs and cURL.
+
+Everything passes through, including streaming, tools, images and embeddings. Zils only learns from and answers a request when all of these hold:
+
+- it is a single turn, not streamed, with no images or files;
+- it asks for a structured reply (a JSON schema or one forced function) whose fields are all required enums or booleans, or it is a Jev yes/no or choice question.
+
+Zils answers only questions with one field, and Jev requests with one question.
+
+## 3. Collect your provider's answers
+
+On the gateway page, switch collection on. Zils then saves each qualifying request with your provider's answer, one row per distinct message per question. Other requests are not saved; only their number is kept.
+
+Saved messages are used to train and measure models for your account only. A saved message is deleted 90 days after it was last sent, and stopping collection deletes all of them at once.
+
+## 4. Train a model on those answers
+
+Each question appears on the gateway page with its saved answers. Once a question has 200, choose **Train a model from these answers**. This opens a private training run on z3-mini. When the run is accepted, choose **Compare this model**: Zils then asks your model the same questions your provider answers and records how often they match at each level of confidence.
+
+## 5. Let it answer what it is sure of
+
+Pick a promise: your model's answers must match your provider's at least 99%, 98% or 95% of the time. Zils looks for the lowest confidence at which past answers met a stricter bar (99.5%, 99% and 98%), and offers answering only after at least 1,000 compared answers, with at least 300 of them at or above that confidence.
+
+When you choose **Start answering**:
+
+- Zils asks your model first. If it is at or above the cutoff, Zils replies in your provider's own format, adds the header `X-Zils-Answered`, and your provider is not called. Usage in that reply is zero.
+- Otherwise, or if your model takes longer than one second, the request goes to your provider as before.
+- One sure answer in 20 still goes to your provider as a check. If the checks show your model falling clearly below the promise, answering stops by itself and the page says why.
+
+Retraining is not automatic yet: train and compare a new model from the page when you have more answers.
+
+## How much traffic can it take?
+
+It depends on the question. In a test on 992 recent Hacker News stories, newer than the stories it trained on, with Claude Haiku as the provider and a 12-topic question, a model trained on 2,395 of Claude's answers answered 36% of stories at the 99% promise and matched Claude on 98.6% of those. A zero-shot decision API answered 26%, and a TF-IDF classifier trained on the same answers answered 3%. On an easier, 77-intent banking question, an earlier test answered 85% of messages. Read the [full test](/research/learning-gateway-test) before using these numbers as estimates for your app.
+
+## Cost
+
+- Calls that pass through to your provider are billed by your provider. Zils does not charge for them.
+- Comparison calls and answers are billed like any decision call, at $0.06 per million input tokens. Comparison runs in the background while a model is being compared, so you pay for it before Zils answers anything.
+- Training is a private run, at $0.20 per million tokens with a $2 minimum.
+
+See [pricing and limits](/getting-started/pricing).
