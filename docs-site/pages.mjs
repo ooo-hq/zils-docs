@@ -20,6 +20,7 @@ export const guides = [
   ['docs/queued-training-pilot-001.md', 'research/queue-pilot', 'Queued training pilot', null],
   ['docs/commerce-pilot-001.md', 'research/commerce', 'Product-matching experiment', null],
   ['docs/testnet-round-001.md', 'research/testnet-round', 'Verified testnet round', 'zils'],
+  ['docs/gitlab-ai-context.md', 'research/gitlab-ai-context', "Catching GitLab's hidden AI instructions", null],
 ];
 
 

@@ -93,6 +93,7 @@ export default defineConfig({
         { text: 'Experiment history', link: '/research/experiment-history' },
         { text: 'Public JevBench comparison', link: '/research/jevbench' },
         { text: 'Learning gateway test', link: '/research/learning-gateway-test' },
+        { text: "Catching GitLab's hidden AI instructions", link: '/research/gitlab-ai-context' },
         { text: 'Product matching', link: '/research/commerce' },
         { text: 'Commerce reproduction', link: '/research/commerce-reproduction' },
         { text: 'Queued training pilot', link: '/research/queue-pilot' },
