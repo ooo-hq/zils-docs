@@ -81,7 +81,7 @@ Everything passes through, including streaming, tools, images and embeddings. Zi
 - it is a single turn, not streamed, with no images or files;
 - it asks for a structured reply (a JSON schema or one forced function) whose fields are all required enums or booleans, or it is a Jev yes/no or choice question.
 
-Zils answers only questions with one field, and Jev requests with one question.
+For structured-output providers (OpenAI, Claude, Gemini), Zils answers only questions with one field. For Jev requests, Zils also answers multi-question requests whole when every question in the request is a yes/no or choice question set to answer and every answer meets its cutoff; otherwise the original request goes to Jev unchanged.
 
 ## 3. Collect your provider's answers
 
