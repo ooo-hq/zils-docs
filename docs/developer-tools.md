@@ -399,6 +399,23 @@ real customer data. Grouped fixtures also cover overlapping sets, balanced
 positions, group-size validation, and both SDKs' agreement with known strengths.
 There is no top-k shortcut, new model training, CLI command, or MCP tool.
 
+## Agent primitives
+
+The Python and TypeScript SDKs also provide compiled control-plane helpers over
+System One `Choice` calls:
+
+- **`commit` / `async_commit`** — write-time memory gate (`commit` vs `skip`, binary or typed 4-way)
+- **`supersession` / `async_supersession`** — classify an update against up to 16 atomic records (`replace`, `override`, `withdraw`, `duplicate`, `new_fact`, `ignore`, `uncertain`)
+- **`clarify` / `async_clarify`** — act-vs-ask safety gate (`act` vs `ask`, default cutoff `0.80`)
+- **`first_error` / `async_first_error` (`firstError` in TypeScript)** — single-pass failure localization across 2–255 steps
+- **`keep` / `async_keep`** — single-pass selective retention across 2–64 chronological excerpts
+
+Every helper returns `{model, result, calls, usage}`, forwards `model` and
+per-call request options, preserves `billable_input_tokens` separately from
+`input_tokens`, and leaves automatic retries off. See the full
+[Agent primitives guide](/sdks/primitives) for Python and TypeScript examples,
+parameter contracts, and limits.
+
 ## MCP
 
 With Node.js 20+ and Python 3.11+, add the server to your agent in one line;
