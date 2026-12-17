@@ -26,11 +26,9 @@ adapter via `model`, returns `{model, result, calls, usage}`, keeps
 `billable_input_tokens` distinct from `input_tokens`, and leaves automatic
 retries off.
 
-**Availability.** `supersession` / `async_supersession` is included in
-`@zils/sdk` `0.4.29` and `zils-sdk` `0.4.29`. `commit`, `clarify`,
-`first_error` / `firstError`, and `keep` are implemented on the
-[`feat/agent-primitives` branch](https://github.com/ooo-hq/zils-sdk/tree/feat/agent-primitives)
-of `ooo-hq/zils-sdk` ahead of the next SDK release.
+**Availability.** `supersession` / `async_supersession` shipped in `0.4.29`.
+`commit`, `clarify`, `first_error` / `firstError`, and `keep` ship in
+`@zils/sdk` `0.4.30` and the `zils-sdk` `v0.4.30` wheel.
 
 ## Choose the right primitive
 

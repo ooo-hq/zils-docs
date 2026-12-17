@@ -5,6 +5,17 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
+## SDK and CLI 0.4.30
+
+December 17, 2026
+
+Added four compiled agent control-plane primitives alongside `supersession` in
+`@zils/sdk` and `zils-sdk`: `commit` (write-time memory gate), `clarify`
+(act-vs-ask safety gate), `first_error` / `firstError` (single-pass root-cause
+step localization), and `keep` (selective excerpt retention). Install with
+`npm install @zils/sdk@0.4.30` or `npx -y @zils/cli@0.4.30`. See
+[Agent primitives](/sdks/primitives).
+
 ## SDK and CLI 0.4.25
 
 December 8, 2026
