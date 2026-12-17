@@ -59,6 +59,7 @@ export default defineConfig({
       ] },
       { text: 'Build with Zils', items: [
         { text: 'SDKs, CLI and MCP', link: '/sdks/overview' },
+        { text: 'Agent primitives · SDK', link: '/sdks/primitives' },
         { text: 'Rank options · SDK', link: '/sdks/ranking' },
         { text: 'Learning gateway', link: '/getting-started/learning-gateway' },
         { text: 'Send images with a decision', link: '/api/images' },
