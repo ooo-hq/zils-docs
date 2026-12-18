@@ -1,17 +1,17 @@
 ---
-title: Agent primitives
+title: Zils Primitives
 description: Compiled Zils SDK helpers for write-time memory commit, supersession, clarify gates, failure localization, and selective excerpt retention.
 ---
 
-# Agent primitives
+# Zils Primitives
 
 Agent workflows repeatedly run into the same small control-plane decisions:
 whether to write an exchange to memory, whether an update supersedes an earlier
 record, whether a user reply authorizes acting now or needs clarification,
 which step in a failed trace first went wrong, and which excerpt to keep.
 
-The Zils SDK packages five compiled helpers over ordinary System One `Choice`
-calls (`POST /v1/systemone`):
+The **Zils Primitives** SDK helpers package five compiled agent control-plane
+decisions over ordinary System One `Choice` calls (`POST /v1/systemone`):
 
 - **`commit`** — write-time memory gate (`commit` vs `skip`)
 - **`supersession`** — classify an update against up to 16 existing atomic records

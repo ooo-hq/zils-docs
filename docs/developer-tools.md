@@ -399,7 +399,7 @@ real customer data. Grouped fixtures also cover overlapping sets, balanced
 positions, group-size validation, and both SDKs' agreement with known strengths.
 There is no top-k shortcut, new model training, CLI command, or MCP tool.
 
-## Agent primitives
+## Zils Primitives
 
 The Python and TypeScript SDKs also provide compiled control-plane helpers over
 System One `Choice` calls:
@@ -413,7 +413,7 @@ System One `Choice` calls:
 Every helper returns `{model, result, calls, usage}`, forwards `model` and
 per-call request options, preserves `billable_input_tokens` separately from
 `input_tokens`, and leaves automatic retries off. See the full
-[Agent primitives guide](/sdks/primitives) for Python and TypeScript examples,
+[Zils Primitives guide](/sdks/primitives) for Python and TypeScript examples,
 parameter contracts, and limits.
 
 ## MCP
