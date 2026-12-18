@@ -31,10 +31,9 @@ adapter via `model`, returns `{model, result, calls, usage}`, keeps
 retries off.
 
 **Availability.** `supersession` / `async_supersession` shipped in `0.4.29`.
-`commit`, `clarify`, `first_error` / `firstError`, and `keep` are live in
-`@zils/sdk` `0.4.30` and the `zils-sdk` `v0.4.30` wheel. `approve` /
-`async_approve` and `verify` / `async_verify` are implemented on `zils-sdk`
-`main` (`0.4.31`, pending `v0.4.31` package release).
+`commit`, `clarify`, `first_error` / `firstError`, and `keep` shipped in
+`0.4.30`. `approve` / `async_approve` and `verify` / `async_verify` are live in
+`@zils/sdk` `0.4.31`, `@zils/cli` `0.4.31`, and the `zils-sdk` `v0.4.31` wheel.
 
 ## Choose the right primitive
 
