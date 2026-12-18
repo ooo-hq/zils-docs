@@ -5,6 +5,17 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
+## SDK and CLI 0.4.31
+
+December 18, 2026
+
+Added `approve` / `async_approve` (pre-execution tool/action authorization gate)
+and `verify` / `async_verify` (output claim vs source evidence grounding check)
+to **Zils Primitives** in `@zils/sdk` and `zils-sdk`, bringing the SDK helper
+suite to all seven compiled control-plane decisions. Install with
+`npm install @zils/sdk@0.4.31` or `npx -y @zils/cli@0.4.31`. See
+[Zils Primitives](/sdks/primitives).
+
 ## SDK and CLI 0.4.30
 
 December 17, 2026
