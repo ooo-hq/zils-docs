@@ -49,12 +49,12 @@ The SDK uses pairwise ranking by default and offers
 mode uses fewer judgments but can produce worse ordering, especially for later
 choices. Evaluate it on your task before changing your application's setting.
 
-## Agent control-plane primitives
+## Zils Primitives
 
-Use the [SDK agent primitives](/sdks/primitives) when your agent needs
-recurring control-plane gates — `commit` (write-time memory gating),
-`supersession` (updating up to 16 atomic records), `clarify` (act-vs-ask safety
-gate), `first_error` / `firstError` (root-cause step localization), and `keep`
+Use [Zils Primitives](/sdks/primitives) when your agent needs recurring
+control-plane gates — `commit` (write-time memory gating), `supersession`
+(updating up to 16 atomic records), `clarify` (act-vs-ask safety gate),
+`first_error` / `firstError` (root-cause step localization), and `keep`
 (selective excerpt retention). Each helper compiles into ordinary System One
 Choice calls, works zero-shot or with a domain-trained adapter, and has live
 benchmark tracks at [benchmark.zils.ai](https://benchmark.zils.ai).
