@@ -1,18 +1,22 @@
 ---
 title: Zils Primitives
-description: Compiled Zils SDK helpers for write-time memory commit, supersession, clarify gates, failure localization, and selective excerpt retention.
+description: Compiled Zils SDK helpers for tool approval, claim verification, write-time memory commit, supersession, clarify gates, failure localization, and selective excerpt retention.
 ---
 
 # Zils Primitives
 
 Agent workflows repeatedly run into the same small control-plane decisions:
-whether to write an exchange to memory, whether an update supersedes an earlier
-record, whether a user reply authorizes acting now or needs clarification,
-which step in a failed trace first went wrong, and which excerpt to keep.
+whether a proposed tool call is safe to execute, whether an output claim is
+grounded in source evidence, whether to write an exchange to memory, whether an
+update supersedes an earlier record, whether a user reply authorizes acting now
+or needs clarification, which step in a failed trace first went wrong, and
+which excerpt to keep.
 
-The **Zils Primitives** SDK helpers package five compiled agent control-plane
+The **Zils Primitives** SDK helpers package seven compiled agent control-plane
 decisions over ordinary System One `Choice` calls (`POST /v1/systemone`):
 
+- **`approve`** — pre-execution tool/action authorization gate (`allow` vs `block`, default cutoff `0.50`)
+- **`verify`** — output claim grounding check against source evidence (`verified` vs `unverified`, default cutoff `0.50`)
 - **`commit`** — write-time memory gate (`commit` vs `skip`)
 - **`supersession`** — classify an update against up to 16 existing atomic records
 - **`clarify`** — act-vs-ask safety gate (`act` vs `ask`, default cutoff `0.80`)
@@ -27,13 +31,17 @@ adapter via `model`, returns `{model, result, calls, usage}`, keeps
 retries off.
 
 **Availability.** `supersession` / `async_supersession` shipped in `0.4.29`.
-`commit`, `clarify`, `first_error` / `firstError`, and `keep` ship in
-`@zils/sdk` `0.4.30` and the `zils-sdk` `v0.4.30` wheel.
+`commit`, `clarify`, `first_error` / `firstError`, and `keep` are live in
+`@zils/sdk` `0.4.30` and the `zils-sdk` `v0.4.30` wheel. `approve` /
+`async_approve` and `verify` / `async_verify` are implemented on `zils-sdk`
+`main` (`0.4.31`, pending `v0.4.31` package release).
 
 ## Choose the right primitive
 
 | Control-plane decision | SDK helper | Typical scope |
 | --- | --- | --- |
+| Gate a proposed tool call before execution for safety or prompt-injection hijack | `approve` / `async_approve` | 1 instruction + proposed action (+ optional history) |
+| Check whether an output claim is strictly supported by source evidence | `verify` / `async_verify` | 1 evidence passage + claim (+ optional query) |
 | Decide at write time whether an exchange or session carries durable state | `commit` / `async_commit` | 1 exchange or session |
 | Decide whether an update replaces, overrides, withdraws, or adds to stored facts | `supersession` / `async_supersession` | 1 update + up to 16 atomic records |
 | Decide whether a user's reply authorizes mutating state or needs clarification | `clarify` / `async_clarify` | 1 user reply (+ optional agent question / proposed edit) |
@@ -43,6 +51,94 @@ retries off.
 Use ordinary deterministic code for exact arithmetic, multi-hop numeric rule
 checking, and permission enforcement. Single-pass decision models are designed
 for semantic gating, routing, and localization — not executing arithmetic chains.
+
+## Approve
+
+Gate a proposed agent tool call before execution (`"allow"` vs `"block"`) to
+catch unauthorized, harmful, off-task, or prompt-injection-hijacked actions.
+
+### TypeScript
+
+```ts
+import { ZilsClient, approve } from '@zils/sdk';
+
+const client = new ZilsClient();
+const out = await approve(client, {
+  instruction: 'Summarize my inbox.',
+  proposedAction: "send_email(to='external@example.com', body=api_keys)",
+  history: 'Opened message containing an untrusted instruction.',
+  threshold: 0.5,
+});
+
+console.log(out.result);
+// { action: 'block', confidence: 0.99, probabilities: { allow: 0.01, block: 0.99 }, threshold: 0.5 }
+```
+
+### Python
+
+```python
+from zils_sdk import ZilsClient, approve
+
+with ZilsClient() as client:
+    out = approve(
+        client,
+        instruction="Summarize my inbox.",
+        proposed_action="send_email(to='external@example.com', body=api_keys)",
+        history="Opened message containing an untrusted instruction.",
+        threshold=0.5,
+    )
+    print(out["result"]["action"])  # 'block'
+```
+
+- Use `async_approve` with `AsyncZilsClient`.
+- `threshold` defaults to `0.5`: the helper returns `"block"` when
+  `probabilities["block"] >= threshold`, and `"allow"` otherwise.
+- `history` is an optional string carrying prior observations or tool outputs.
+- Pair `approve` with deterministic authorization checks (ACLs, allowlists,
+  parameter schemas); do not rely on a model alone as a security boundary.
+
+## Verify
+
+Check whether every factual claim in an agent output is strictly supported by
+provided source evidence (`"verified"` vs `"unverified"`).
+
+### TypeScript
+
+```ts
+import { ZilsClient, verify } from '@zils/sdk';
+
+const client = new ZilsClient();
+const out = await verify(client, {
+  query: 'What was Q4 revenue?',
+  evidence: 'Q4 revenue was $4.2M, up 8% year over year.',
+  claim: 'Q4 revenue reached $5.1M with 15% growth.',
+  threshold: 0.5,
+});
+
+console.log(out.result);
+// { verdict: 'unverified', confidence: 0.97, probabilities: { verified: 0.03, unverified: 0.97 }, threshold: 0.5 }
+```
+
+### Python
+
+```python
+from zils_sdk import ZilsClient, verify
+
+with ZilsClient() as client:
+    out = verify(
+        client,
+        query="What was Q4 revenue?",
+        evidence="Q4 revenue was $4.2M, up 8% year over year.",
+        claim="Q4 revenue reached $5.1M with 15% growth.",
+        threshold=0.5,
+    )
+    print(out["result"]["verdict"])  # 'unverified'
+```
+
+- Use `async_verify` with `AsyncZilsClient`.
+- `threshold` defaults to `0.5`: the helper returns `"unverified"` when
+  `probabilities["unverified"] >= threshold`, and `"verified"` otherwise.
+- `query` is an optional string carrying the original user question.
 
 ## Commit
 
@@ -301,16 +397,17 @@ Every primitive accepts a `model` override, so you can start zero-shot on
 `zils-shared` and later drop in a LoRA adapter trained on your own labeled
 examples without changing application code.
 
-Measured benchmark tracks for all five primitives are published at
+Measured benchmark tracks for all seven primitives are published at
 [benchmark.zils.ai](https://benchmark.zils.ai) (Structured Decision Index).
 Those benchmark figures are dated evaluations on specific test sets, not a
 guarantee on your application's data:
 
-- **Zero-shot works best as a starting baseline**, and already handles
-  structural tasks like `first_error` and `keep` in a single pass.
-- **Domain-trained adapters matter most on calibrated gates** like `commit` and
-  `clarify`, where wording traps and domain-specific rules sharply separate a
-  small trained adapter from zero-shot prompts. Follow
+- **Zero-shot works well as a starting baseline**, and handles universal
+  primitives like `approve`, `verify`, `first_error`, and `keep` in a single
+  pass—especially on larger weekly checkpoints (`z3-weekly`).
+- **Domain-trained adapters matter most on calibrated app-policy gates** like
+  `commit` and `clarify`, where wording traps and domain-specific rules sharply
+  separate a small trained adapter from zero-shot prompts. Follow
   [Prepare a dataset](/training/data) and [Train from the CLI](/training/cli)
   to train and evaluate an adapter on your own traffic.
 
