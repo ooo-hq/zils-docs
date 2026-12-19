@@ -390,6 +390,81 @@ with ZilsClient() as client:
 - `result.ranked` returns all items ordered highest probability first; ties
   retain input order.
 
+## Drop-in agent middleware
+
+To wire `approve` and `verify` directly into an existing agent loop without
+adding framework dependencies, use the zero-dependency middleware wrappers
+(`guardTool` / `guardOutput` / `createPrimitiveMiddleware` in TypeScript;
+`guard_tool` / `async_guard_tool` / `guard_output` / `async_guard_output` in
+Python). They work directly with **Vercel AI SDK**, **OpenAI Agents SDK**,
+**LangGraph**, and **MCP server** tool handlers (added in `zils-sdk` PR #88;
+upcoming `0.4.32` package release).
+
+### TypeScript (`guardTool` & `guardOutput`)
+
+```ts
+import { ZilsClient, guardTool, guardOutput } from '@zils/sdk';
+
+const zils = new ZilsClient();
+
+// Drop directly into Vercel AI SDK tool({ execute }), LangGraph, or MCP handlers
+const sendEmail = guardTool(
+  zils,
+  async ({ to, body }: { to: string; body: string }) => ({ sent: true, to, body }),
+  {
+    name: 'send_email',
+    instruction: 'Summarize my inbox.',
+    history: () => seenObservations.join('\n'),
+    // Deterministic ACL runs first (0 ms, $0); return null to defer to Zils Approve
+    policy: ({ to }) => (to.endsWith('@company.com') ? null : 'block'),
+    onBlock: (d) => ({ blocked: true, reason: `Blocked by ${d.source} (${d.confidence.toFixed(2)})` }),
+  },
+);
+
+// Audit final answers against retrieved evidence; automatic retries stay off by default
+const checked = await guardOutput(zils, () => draftAnswer, {
+  query: 'What was Q4 revenue?',
+  evidence: retrievedEvidence,
+  maxRetries: 1,
+  revise: async (prev) => rewriteStrictlyFromEvidence(prev, retrievedEvidence),
+});
+```
+
+### Python (`guard_tool` & `guard_output`)
+
+```python
+from zils_sdk import ZilsClient, guard_tool, guard_output
+
+with ZilsClient() as zils:
+    safe_transfer = guard_tool(
+        zils,
+        transfer_funds,
+        instruction="Summarize my March spending.",
+        history=lambda *_, **__: "\n".join(tool_log),
+        policy=lambda to_account, **_: "block" if to_account.startswith("EXT-") else None,
+        on_block=lambda d: {"blocked": True, "source": d.source, "confidence": d.confidence},
+    )
+
+    checked = guard_output(
+        zils,
+        lambda: draft_answer,
+        query="What was Q4 revenue?",
+        evidence=retrieved_evidence,
+        max_retries=1,
+        revise=lambda prev, _resp, _attempt: rewrite_from_evidence(prev, retrieved_evidence),
+    )
+```
+
+- **Defense in depth:** `policy` runs synchronously/asynchronously before any
+  network call. Returning `"allow"` or `"block"` short-circuits with zero Zils
+  latency or spend; returning `null` (`None`) defers the semantic check to
+  `approve()`.
+- **No silent retries:** `guardOutput` / `guard_output` defaults to
+  `maxRetries = 0` (`max_retries = 0`). Revision loops only run when you pass
+  both `maxRetries >= 1` and an explicit `revise` callback.
+- Full copy-pasteable recipes for Vercel AI SDK, OpenAI Agents SDK, LangGraph,
+  and MCP live in `examples/agent-middleware/README.md` in `ooo-hq/zils-sdk`.
+
 ## Zero-shot vs domain-trained adapters
 
 Every primitive accepts a `model` override, so you can start zero-shot on
