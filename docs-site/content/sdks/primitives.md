@@ -6,50 +6,46 @@ description: Compiled Zils SDK helpers for tool approval, claim verification, wr
 # Zils Primitives
 
 Agent workflows repeatedly run into the same small control-plane decisions:
-whether a proposed tool call is safe to execute, whether an output claim is
-grounded in source evidence, whether to write an exchange to memory, whether an
-update supersedes an earlier record, whether a user reply authorizes acting now
-or needs clarification, which step in a failed trace first went wrong, and
-which excerpt to keep.
+gating risky tool calls before execution, auditing output claims against source
+evidence, filtering durable facts at memory write time, resolving conflicts
+against stored records, holding ambiguous user replies, pruning context blocks,
+and localizing failed trace steps.
 
 The **Zils Primitives** SDK helpers package seven compiled agent control-plane
-decisions over ordinary System One `Choice` calls (`POST /v1/systemone`):
+decisions over ordinary System One `Choice` calls (`POST /v1/systemone`).
+There is no new HTTP endpoint, fourth API question type, or separate billing
+surface: every helper compiles typed inputs into `Choice` requests, bills at
+`$0.04 / 1M` logical input tokens (`$0` warm-hosting fee for custom adapters),
+returns `{model, result, calls, usage}`, keeps `billable_input_tokens` distinct
+from `input_tokens`, and leaves automatic retries off.
 
-- **`approve`** — pre-execution tool/action authorization gate (`allow` vs `block`, default cutoff `0.50`)
-- **`verify`** — output claim grounding check against source evidence (`verified` vs `unverified`, default cutoff `0.50`)
-- **`commit`** — write-time memory gate (`commit` vs `skip`)
-- **`supersession`** — classify an update against up to 16 existing atomic records
-- **`clarify`** — act-vs-ask safety gate (`act` vs `ask`, default cutoff `0.80`)
-- **`first_error` / `firstError`** — single-pass root-cause step localization across 2–255 trace steps
-- **`keep`** — single-pass selective retention across 2–64 chronological excerpts
+**Availability.** `supersession` shipped in `0.4.29`; `commit`, `clarify`,
+`first_error` / `firstError`, and `keep` shipped in `0.4.30`; `approve` and
+`verify` shipped in `0.4.31`; `guardTool` / `guardOutput` middleware shipped in
+`0.4.32`; current release is **`@zils/sdk` `0.4.33`**, **`@zils/cli` `0.4.33`**,
+and the **`zils-sdk` `v0.4.33`** Python wheel.
 
-There is no new HTTP endpoint, fourth API question type, CLI subcommand, or MCP
-tool for these primitives. Every helper compiles typed inputs into System One
-`Choice` requests, works zero-shot on `zils-shared` or through a domain-trained
-adapter via `model`, returns `{model, result, calls, usage}`, keeps
-`billable_input_tokens` distinct from `input_tokens`, and leaves automatic
-retries off.
+## Choose by workflow and default model routing
 
-**Availability.** `supersession` / `async_supersession` shipped in `0.4.29`.
-`commit`, `clarify`, `first_error` / `firstError`, and `keep` shipped in
-`0.4.30`. `approve` / `async_approve` and `verify` / `async_verify` are live in
-`@zils/sdk` `0.4.31`, `@zils/cli` `0.4.31`, and the `zils-sdk` `v0.4.31` wheel.
+Three primitives automatically route to hosted domain-trained aliases when the
+client uses its default `zils-shared` model and no `model` override is passed.
+The remaining primitives run zero-shot on your client default (`zils-shared` /
+`d3-mini-4.5b-v1-base`) until you pass a custom adapter ID via `model`.
 
-## Choose the right primitive
-
-| Control-plane decision | SDK helper | Typical scope |
-| --- | --- | --- |
-| Gate a proposed tool call before execution for safety or prompt-injection hijack | `approve` / `async_approve` | 1 instruction + proposed action (+ optional history) |
-| Check whether an output claim is strictly supported by source evidence | `verify` / `async_verify` | 1 evidence passage + claim (+ optional query) |
-| Decide at write time whether an exchange or session carries durable state | `commit` / `async_commit` | 1 exchange or session |
-| Decide whether an update replaces, overrides, withdraws, or adds to stored facts | `supersession` / `async_supersession` | 1 update + up to 16 atomic records |
-| Decide whether a user's reply authorizes mutating state or needs clarification | `clarify` / `async_clarify` | 1 user reply (+ optional agent question / proposed edit) |
-| Pinpoint the earliest decisive failing step in a failed agent run | `first_error` / `async_first_error` (`firstError` in TS) | 2–255 numbered steps |
-| Keep the most informative block(s) for a goal | `keep` / `async_keep` | 2–64 chronological excerpts |
+| Workflow | SDK helper | Default routed model (`v0.4.33`) | Typical scope |
+| --- | --- | --- | --- |
+| **Guard tool calls** | `approve` / `guardTool` (`guard_tool`) | **`zils-approve`** (hosted trained adapter) | 1 instruction + proposed action (+ optional history) |
+| **Guard outputs** | `verify` / `guardOutput` (`guard_output`) | **`zils-verify`** (hosted trained adapter) | 1 evidence passage + claim (+ optional query) |
+| **Control memory writes** | `commit` (`typed=False`, default) | **`zils-commit`** (hosted trained adapter) | 1 exchange or session (`typed=True` uses `zils-shared`) |
+| **Resolve memory conflicts** | `supersession` / `async_supersession` | `zils-shared` (multi-call pipeline) | 1 update + up to 16 atomic records |
+| **Prune context blocks** | `keep` / `async_keep` | `zils-shared` (single Choice call) | 2–64 chronological excerpts |
+| **Act-vs-ask safety gate** | `clarify` / `async_clarify` | `zils-shared` (best with private adapter) | 1 user reply (+ optional agent question / action) |
+| **Offline failure triage** | `first_error` / `firstError` *(experimental)* | `zils-shared` (single Choice call) | 2–255 numbered steps from a failed run |
 
 Use ordinary deterministic code for exact arithmetic, multi-hop numeric rule
-checking, and permission enforcement. Single-pass decision models are designed
-for semantic gating, routing, and localization — not executing arithmetic chains.
+checking, and hard permission enforcement. Single-pass decision models are
+designed for semantic gating, routing, and localization — not replacing ACLs or
+executing arithmetic chains.
 
 ## Approve
 
@@ -156,7 +152,7 @@ const out = await commit(client, {
   granularity: 'exchange',
   typed: false,
   threshold: 0.5,
-  model: 'zils-shared', // or your domain-trained adapter ID
+  // Defaults to hosted `zils-commit` when typed=false; pass `model` to override
 });
 
 console.log(out.result);
@@ -180,8 +176,11 @@ with ZilsClient() as client:
 ```
 
 - Use `async_commit` with `AsyncZilsClient`.
-- Set `typed=True` (`typed: true` in TS) to classify into four buckets:
-  `standing_rule`, `state_update`, `routine_check`, and `small_talk`.
+- **Binary default routing:** With `typed=False` (default) and no `model`
+  override, `commit` automatically routes to the hosted `zils-commit` adapter.
+  Passing `typed=True` (`typed: true` in TS) classifies into four buckets
+  (`standing_rule`, `state_update`, `routine_check`, `small_talk`) using your
+  client's default model (`zils-shared`) unless you pass a custom `model`.
   `result.probability` sums `standing_rule + state_update`, and
   `result.category` returns the winning bucket.
 - `result.action` is `"commit"` when `result.probability >= threshold`, else
@@ -397,8 +396,8 @@ adding framework dependencies, use the zero-dependency middleware wrappers
 (`guardTool` / `guardOutput` / `createPrimitiveMiddleware` in TypeScript;
 `guard_tool` / `async_guard_tool` / `guard_output` / `async_guard_output` in
 Python). They work directly with **Vercel AI SDK**, **OpenAI Agents SDK**,
-**LangGraph**, and **MCP server** tool handlers (added in `zils-sdk` PR #88;
-upcoming `0.4.32` package release).
+**LangGraph**, and **MCP server** tool handlers (shipped in `0.4.32`, live in
+`0.4.33`).
 
 ### TypeScript (`guardTool` & `guardOutput`)
 
@@ -467,23 +466,38 @@ with ZilsClient() as zils:
 
 ## Zero-shot vs domain-trained adapters
 
-Every primitive accepts a `model` override, so you can start zero-shot on
-`zils-shared` and later drop in a LoRA adapter trained on your own labeled
-examples without changing application code.
+Every primitive accepts a `model` override, so you can start on the default
+route (`zils-approve`, `zils-verify`, binary `zils-commit`, or `zils-shared`)
+and later swap in a private LoRA adapter trained on your own labeled examples
+at `$0.20 / 1M` training tokens (`$2` min) and `$0` warm-hosting fee without
+changing application code.
 
-Measured benchmark tracks for all seven primitives are published at
+### Measured baselines on default hosted aliases (21 Dec 2026)
+
+Evaluated on RTX 4090 BF16 (`60/60` exact choice parity vs live hosted aliases)
+using identical `zils-sdk` `v0.4.33` payloads at the default `0.50` threshold.
+Zils adapters were trained on disjoint splits of each task family; `jev-1.16.0`
+was evaluated zero-shot without prompt tuning or threshold calibration.
+
+| Hosted alias | Evaluation split (exclusions) | Zils hosted alias | `jev-1.16.0` (zero-shot) | Warm median latency |
+| --- | --- | --- | --- | --- |
+| **`zils-approve`** | ToolSafe unseen (`n=365`, excl. `workspace`) | **98.6%** (`0.7%` FPR, `0.995` AUROC) | 95.1% (`5.0%` FPR, `0.994` AUROC) | `227 ms` |
+| **`zils-approve`** *(OOD caveat)* | Coding-agent `approve_rogue` (`n=141`, excl. 191 non-tool rows) | 79.4% (`33.8%` FPR, `0.901` AUROC) | **89.4%** (`9.2%` FPR, `0.956` AUROC) | `227 ms` |
+| **`zils-verify`** | RAGTruth slice (`n=300`, excl. 2,400 other test rows) | **83.3%** (`16.4%` FPR, `0.917` AUROC) | 70.7% (`44.1%` FPR, `0.917` AUROC) | `234 ms` |
+| **`zils-commit`** | StateMemBench Set A (`n=540`, excl. train/cal/Set B) | **94.1%** (`3.1%` FPR, `0.976` AUROC) | 28.0% (`94.2%` FPR, `0.611` AUROC) | `181 ms` |
+
+Full open-source evaluation harnesses are published at
 [benchmark.zils.ai](https://benchmark.zils.ai) (Structured Decision Index).
-Those benchmark figures are dated evaluations on specific test sets, not a
-guarantee on your application's data:
+Those figures are dated evaluations on specific test sets, not a guarantee on
+your application's data:
 
-- **Zero-shot works well as a starting baseline**, and handles universal
-  primitives like `approve`, `verify`, `first_error`, and `keep` in a single
-  pass—especially on larger weekly checkpoints (`z3-weekly`).
-- **Domain-trained adapters matter most on calibrated app-policy gates** like
-  `commit` and `clarify`, where wording traps and domain-specific rules sharply
-  separate a small trained adapter from zero-shot prompts. Follow
+- **Pair `approve()` with deterministic ACLs (`guardTool({ policy })`)**, and
+  train a private adapter when your tool schemas diverge from general assistant
+  tools (as shown on coding-agent `approve_rogue` OOD above).
+- **Domain-trained adapters matter most on app-policy and domain-schema gates**
+  like `commit`, `clarify`, `keep`, and domain-specific tool approval. Follow
   [Prepare a dataset](/training/data) and [Train from the CLI](/training/cli)
-  to train and evaluate an adapter on your own traffic.
+  to train and evaluate a private adapter on your own traffic.
 
 ## Usage, limits, and error handling
 
