@@ -112,7 +112,7 @@ It depends on the question. In a test on 992 recent Hacker News stories, newer t
 ## Cost
 
 - Calls that pass through to your provider are billed by your provider. Zils does not charge for them.
-- Comparison calls and answers are billed like any decision call, at $0.06 per million input tokens. Comparison runs in the background while a model is being compared, so you pay for it before Zils answers anything.
+- Comparison calls and answers are billed like any decision call, at $0.04 per million logical input tokens. Comparison runs in the background while a model is being compared, so you pay for it before Zils answers anything.
 - Training is a private run, at $0.20 per million tokens with a $2 minimum.
 
 See [pricing and limits](/getting-started/pricing).
