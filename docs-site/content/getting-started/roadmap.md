@@ -9,7 +9,7 @@ description: What works on Zils today and what is still planned.
 
 - **Hosted decisions** on z3-mini: yes/no, choice and score questions over text, with
   up to four images, through the [API](/api/reference), the TypeScript SDK and the
-  `zils` CLI. Prepaid, $0.06 per million input tokens ([pricing](/getting-started/pricing)).
+  `zils` CLI. Prepaid, $0.04 per million logical input tokens ([pricing](/getting-started/pricing)).
 - **Open sign-up** with Google or an email link at [zils.ai](https://zils.ai/sign-in).
 - **Hosted training** of z3-mini on your own text or photo examples, with an
   independent evaluation before any model is activated. Each run is open tier

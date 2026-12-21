@@ -22,7 +22,7 @@ models it trains are separate from any Zils account signed in on the website.
 | Credit | 1 gamma = $1.00 |
 | Services document | [`/decision/v1/gamma/services.json`](https://training.zils.ai/decision/v1/gamma/services.json) |
 
-Prices are the same as for accounts: decisions cost $0.06 per million input tokens, and
+Prices are the same as for accounts: decisions cost $0.04 per million logical input tokens, and
 private training costs $0.20 per million training tokens with a $2.00 minimum per run. The
 live numbers are at [`/decision/v1/gamma/pricing`](https://training.zils.ai/decision/v1/gamma/pricing);
 see [pricing and limits](/getting-started/pricing).

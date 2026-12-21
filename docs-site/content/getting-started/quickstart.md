@@ -15,7 +15,7 @@ Sign in at [zils.ai/train](https://zils.ai/train), open **API keys**, and create
 
 Key management uses your signed-in session. Prediction calls use the resulting Zils API key. These credentials are not interchangeable.
 
-Requests are prepaid at $0.06 per million input tokens, so add credit to your account first; a request without credit returns HTTP `402`. See [pricing and limits](/getting-started/pricing).
+Requests are prepaid at $0.04 per million logical input tokens, so add credit to your account first; a request without credit returns HTTP `402`. See [pricing and limits](/getting-started/pricing).
 
 Replace `YOUR_ZILS_API_KEY` in each `curl` command below with the API key you just created.
 

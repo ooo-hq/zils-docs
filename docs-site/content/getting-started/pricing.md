@@ -7,14 +7,17 @@ description: What decisions and training cost, how credit works, and the request
 
 | Use | Price |
 | --- | --- |
-| Decisions | $0.06 per million input tokens; output is free |
+| Decisions | $0.04 per million logical input tokens; output and custom adapter warm hosting are free |
 | Training, private | $0.20 per million training tokens, with a $2 minimum per run |
 | Training, open tier | Free, within the [open-tier limits](#open-tier) |
 
 Billing is prepaid. Top up with **$5, $20, $50 or $100**; all API keys on an account
 share its balance. The first paid top-up includes one training run: it covers the
-$2 minimum without using purchased credit, and tokens above that are charged. There
-are no subscriptions or automatic recharges.
+$2 minimum without using purchased credit, and tokens above that are charged. Self-serve
+prepaid accounts have no subscriptions, model-slot fees, or automatic recharges. Teams
+that need managed Learning Gateway access, invoiced billing, higher throughput, or
+dedicated capacity can request the Production ($299/month, includes $150/month usage
+credit) or Dedicated / VPC plans via [contact](https://zils.ai/contact).
 
 A Bittensor hotkey can pay with gamma instead of an account: 1 gamma buys $1.00 of credit
 at the same prices. See [pay with gamma](/api/gamma).
