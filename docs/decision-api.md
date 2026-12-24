@@ -50,7 +50,10 @@ This is an illustrative response, not a recorded quality result. `noul` is the
 probability of true; Choice includes the selected name, probabilities, and
 confidence; Score includes an expected zero-based score, probabilities,
 confidence, and the original structured legend. Instructions can be absent/null.
-Choice supports 2–255 options and Score supports 2–10 levels. There is no fixed
+Choice selects one of 1–255 options. Omit `multiple` or set it to JSON `false`;
+other values and the `multi_choice` type return HTTP 422 for the entire request.
+For independent labels, send one Noul question per label in the same request.
+Score supports 2–10 levels. There is no fixed
 question-count cap, but body, context, and execution budgets apply.
 
 The wire contract follows the [TypeSafe API](https://docs.typesafe.ai/api) and
@@ -220,6 +223,6 @@ outside this deletion mechanism.
 
 ## Billing
 
-Each request is charged $0.06 per million logical input tokens; output is free.
+Each request is charged $0.04 per million logical input tokens; output is free.
 `usage` in each response reports the counted tokens. Without enough credit, new
 requests return `402 insufficient_credit`. See [pricing and limits](/getting-started/pricing).

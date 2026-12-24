@@ -5,17 +5,16 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
-## Wave 3 Primitives v2 & Memory Plugins (SDK 0.4.35 staged)
+## SDK and CLI 0.4.35 (Wave 3 Primitives v2 & Memory Plugins) and weekly soup seat schedule
 
 December 24, 2026
 
-Merged Wave 3 into `ooo-hq/zils-sdk` (`0.4.35` release PR open): evidence-backed
-`verify` (`evidence_units` → `evidence_refs` + `coverage`), `first_error`
-`allow_clean` + 2-pass `window_size` localization, `keep(..., mode="independent_noul")`
-for multi-select and empty sets, `CalibrationProfile` & `DriftBreaker` on
-`cascade()`, and zero-dependency agent-memory plugins for **Mem0**,
-**LangGraph / LangMem**, and **Zep / Graphiti**. See
-[Zils Primitives](/sdks/primitives).
+- **Published `@zils/sdk@0.4.35`, `@zils/cli@0.4.35`, and [GitHub Release `v0.4.35`](https://github.com/ooo-hq/zils-sdk/releases/tag/v0.4.35):**
+  - Evidence-backed `verify` (`evidence_units` → `evidence_refs` + `coverage`), `first_error` / `firstError` `allow_clean` + 2-pass `window_size` localization, and `keep(..., mode="independent_noul")` for multi-select and empty sets.
+  - Direct-API cascade calibration and drift protection: `CalibrationProfile.from_fit_report(...)` (`calibrationProfileFromFitReport` in TypeScript) and `DriftBreaker` online spot-check circuit breaking on `cascade()`.
+  - Zero-dependency agent-memory plugins for **Mem0**, **LangGraph / LangMem**, and **Zep / Graphiti** (`MemoryLifecycleGate`, `ZilsMem0Memory`, `ZilsLangMemStore`, `ZilsGraphitiGuard`, `createZilsMem0Adapter`).
+  - Install with `npm install @zils/sdk@0.4.35` or `npx -y @zils/cli@0.4.35`. See [Zils Primitives](/sdks/primitives).
+- **Weekly soup freshness seat schedule (`32% → 24% → 16%`, capped at `80%`):** Advancing weekly soups now pay up to `32%` per qualifying seat (`80% / n` for 3–5 seats), stepping down to `24%` after one carried-over week and the `16%` baseline floor after two or more weeks. See [Soup pool](/operations/soup) and [Run a fleet miner](/operations/fleet-miners).
 
 ## SDK 0.4.34, `@zils/ai-sdk` 0.1.0, hosted `zils-clarify`, `zils-approve` v2.1, and Learning Gateway upgrades
 
@@ -28,6 +27,14 @@ December 23, 2026
   - **`zils fit import`** (LangSmith, Braintrust, S3, JSONL → `fit-log.jsonl`) and direct-API confidence-gated **`cascade()`** (`abstain_below`).
 - **Promoted live hosted primitives:** `zils-clarify` (`v1`, `95.36%` held-out accuracy vs `75.54%` base; routed by default in `0.4.34+`) and `zils-approve` (`v2.1`, `95.26%` across `506` combined ToolSafe + coding-agent held-out rows).
 - **Learning Gateway live upgrades:** Added OpenRouter v1 & OpenAI v1 `/v1/decisions` support, multi-field structured JSON answering (OpenAI, Claude, Gemini), and self-serve shadow model attachment (`POST /v1/relay/questions/{site}/shadow`). See [Learning gateway](/getting-started/learning-gateway).
+
+## $0.04/M inference pricing, billing upgrades, SDK 0.4.32–0.4.33, and interactive agent walkthrough
+
+December 21, 2026
+
+- **Lowered decision pricing to `$0.04` per million logical input tokens** (down from `$0.06`, with output and custom adapter warm hosting free) and added **opt-in Stripe auto-recharge** and **operator-enabled inference-only starter credit** support on [Billing](https://zils.ai/billing). See [Pricing and limits](/getting-started/pricing).
+- **SDK 0.4.32–0.4.33 & Choice cardinality validation:** Shipped zero-dependency `guardTool` / `guardOutput` middleware (`0.4.32`), defaulted `approve` / `verify` / `commit` to hosted Zils Primitives (`0.4.32`), rejected multi-select Choice flags (`multiple` / `multi_choice`) with HTTP `422` while passing multi-select requests through the Learning Gateway unchanged, and added `zils fit` single-answer validation (`0.4.33`).
+- **Interactive 6-step support-agent walkthrough:** Published the live workflow walkthrough at [zils.ai/examples](https://zils.ai/examples) with runnable Node and Python code in `examples/support-agent` in `ooo-hq/zils-sdk`.
 
 ## SDK and CLI 0.4.31
 

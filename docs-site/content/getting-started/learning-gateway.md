@@ -81,7 +81,7 @@ Everything passes through, including streaming, tools, images and embeddings. Zi
 - it is a single turn, not streamed, with no images or files;
 - it asks for a structured reply (a JSON schema or one forced function) whose fields are all required enums or booleans, or it is a decision-API yes/no or choice question (TypeSafe Jev `/v1/systemone`, OpenRouter `/v1/decisions` or `/alpha/decisions`, or OpenAI `/v1/decisions`).
 
-For structured-output providers (OpenAI, Claude, Gemini), Zils supports both single-field and **multi-field** enum/boolean schemas: once every field in the schema has a model set to answer and every field meets its confidence cutoff, Zils batches the fields and answers the complete JSON object directly. For decision-API requests (Jev, OpenRouter v1, OpenAI v1), Zils answers multi-question requests whole when every question is a yes/no or choice question set to answer and every answer meets its cutoff; otherwise the original request goes to your provider unchanged.
+For structured-output providers (OpenAI, Claude, Gemini), Zils supports both single-field and **multi-field** enum/boolean schemas: once every field in the schema has a model set to answer and every field meets its confidence cutoff, Zils batches the fields and answers the complete JSON object directly. For decision-API requests (Jev, OpenRouter v1, OpenAI v1), Zils answers multi-question requests whole when every question is a single-answer yes/no or choice question set to answer and every answer meets its cutoff; multi-select questions and any request below cutoff pass through to your provider unchanged.
 
 ## 3. Collect your provider's answers
 

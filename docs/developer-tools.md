@@ -7,10 +7,12 @@ account sign-in, finds where Zils fits in your code, trains on its logged decisi
 Image training, bulk jobs, miner/validator administration, and billing management remain in
 their existing APIs.
 
-The CLI and JavaScript/TypeScript SDK are distributed as `@zils/cli` and
-`@zils/sdk` on npm (latest 0.4.18). The CLI also starts the MCP server. The Python
-SDK package (`zils_sdk`) is installed from source and is not published on PyPI. No
-model download or GPU is required.
+The CLI, JavaScript/TypeScript SDK, and Vercel AI SDK provider are distributed
+as `@zils/cli` (`0.4.35`), `@zils/sdk` (`0.4.35`), and `@zils/ai-sdk` (`0.1.0`)
+on npm. The CLI also starts the MCP server. The Python SDK package (`zils_sdk`)
+is open source in [`ooo-hq/zils-sdk`](https://github.com/ooo-hq/zils-sdk) and
+ships prebuilt wheels on [GitHub Releases](https://github.com/ooo-hq/zils-sdk/releases)
+(not published on PyPI yet). No model download or GPU is required.
 
 ## Install from npm
 
@@ -31,10 +33,18 @@ For JavaScript/TypeScript applications, run `npm install @zils/sdk`.
 
 ## Python SDK and MCP server
 
-The Python SDK is not published yet; installing it needs access to the private
-`zils-sdk` repository. The npm CLI bundles its own Python implementation, so
-`@zils/cli` and its MCP server (`npx -y @zils/cli mcp`, see [MCP](#mcp)) work
-without it.
+Install the Python SDK wheel from [GitHub Releases](https://github.com/ooo-hq/zils-sdk/releases/tag/v0.4.35)
+(Python 3.11+):
+
+```sh
+pip install https://github.com/ooo-hq/zils-sdk/releases/download/v0.4.35/zils_sdk-0.4.35-py3-none-any.whl
+```
+
+Optional extras (`zils-sdk[mcp]`, `zils-sdk[langchain]`, `zils-sdk[pydantic-ai]`)
+can be installed from the public [`ooo-hq/zils-sdk`](https://github.com/ooo-hq/zils-sdk)
+repository. The npm CLI bundles its own Python implementation, so `@zils/cli`
+and its MCP server (`npx -y @zils/cli mcp`, see [MCP](#mcp)) work without a
+separate Python SDK install.
 
 ## Credentials and defaults
 
@@ -143,8 +153,11 @@ zils fit train --log fit-log.jsonl --questions questions.json --decide is_urgent
   --allow-training-data-export
 ```
 
-Choice and yes/no questions train today. When `zils train status` shows the API
-model, measure it on the same log with `zils fit run --model <API model id>`.
+Choice (single-answer) and yes/no questions train today; `zils fit` flags
+decision migrations for review and refuses multi-select Choice rows before
+replay. You can also import existing production traces from LangSmith,
+Braintrust, S3, or JSONL with `zils fit import`. When `zils train status` shows
+the API model, measure it on the same log with `zils fit run --model <API model id>`.
 
 ## Merge models
 
@@ -233,8 +246,8 @@ answers, and error classes come from the compatible TypeSafe client.
 ## Ranking
 
 SDK version 0.2.0 adds experimental `rank`, using the existing model and HTTP API.
-Install TypeScript with `npm install @zils/sdk@^0.4.11`, or install the Python
-checkout as described above.
+Install TypeScript with `npm install @zils/sdk`, or install the Python
+SDK wheel as described above.
 Requests use the configured Zils endpoint and existing Choice decisions.
 
 ```ts
