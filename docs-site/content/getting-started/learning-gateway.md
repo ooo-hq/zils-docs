@@ -79,9 +79,9 @@ Decision models called through AI Gateway's `/v1/decisions` pass through Zils bu
 Everything passes through, including streaming, tools, images and embeddings. Zils only learns from and answers a request when all of these hold:
 
 - it is a single turn, not streamed, with no images or files;
-- it asks for a structured reply (a JSON schema or one forced function) whose fields are all required enums or booleans, or it is a Jev yes/no or choice question.
+- it asks for a structured reply (a JSON schema or one forced function) whose fields are all required enums or booleans, or it is a decision-API yes/no or choice question (TypeSafe Jev `/v1/systemone`, OpenRouter `/v1/decisions` or `/alpha/decisions`, or OpenAI `/v1/decisions`).
 
-For structured-output providers (OpenAI, Claude, Gemini), Zils answers only questions with one field. For Jev requests, Zils also answers multi-question requests whole when every question in the request is a yes/no or choice question set to answer and every answer meets its cutoff; otherwise the original request goes to Jev unchanged.
+For structured-output providers (OpenAI, Claude, Gemini), Zils supports both single-field and **multi-field** enum/boolean schemas: once every field in the schema has a model set to answer and every field meets its confidence cutoff, Zils batches the fields and answers the complete JSON object directly. For decision-API requests (Jev, OpenRouter v1, OpenAI v1), Zils answers multi-question requests whole when every question is a yes/no or choice question set to answer and every answer meets its cutoff; otherwise the original request goes to your provider unchanged.
 
 ## 3. Collect your provider's answers
 
@@ -92,6 +92,8 @@ Saved messages are used to train and measure models for your account only. A sav
 ## 4. Train a model on those answers
 
 Each question appears on the gateway page with its saved answers. Once a question has 200, choose **Train a model from these answers**. This opens a private training run on z3-mini. When the run is accepted, choose **Compare this model**: Zils then asks your model the same questions your provider answers and records how often they match at each level of confidence.
+
+You can also attach any available model (`zils-shared`, a hosted primitive such as `zils-approve`, or an existing custom adapter owned by your account) directly for shadow comparison on a discovered question via `POST /v1/relay/questions/{site}/shadow` (or clear it with `"model_id": null`).
 
 ## 5. Let it answer what it is sure of
 
