@@ -5,6 +5,30 @@ description: Product and developer-tool updates for Zils.
 
 # Changelog
 
+## Wave 3 Primitives v2 & Memory Plugins (SDK 0.4.35 staged)
+
+December 24, 2026
+
+Merged Wave 3 into `ooo-hq/zils-sdk` (`0.4.35` release PR open): evidence-backed
+`verify` (`evidence_units` → `evidence_refs` + `coverage`), `first_error`
+`allow_clean` + 2-pass `window_size` localization, `keep(..., mode="independent_noul")`
+for multi-select and empty sets, `CalibrationProfile` & `DriftBreaker` on
+`cascade()`, and zero-dependency agent-memory plugins for **Mem0**,
+**LangGraph / LangMem**, and **Zep / Graphiti**. See
+[Zils Primitives](/sdks/primitives).
+
+## SDK 0.4.34, `@zils/ai-sdk` 0.1.0, hosted `zils-clarify`, `zils-approve` v2.1, and Learning Gateway upgrades
+
+December 23, 2026
+
+- **Published `@zils/sdk@0.4.34`, `@zils/cli@0.4.34`, `@zils/ai-sdk@0.1.0`, and GitHub Release `v0.4.34`:**
+  - **`@zils/ai-sdk`**: Vercel AI SDK v7 decision provider implementing provider spec v4 (`Experimental_DecisionModelV4`) for `experimental_decide`.
+  - **LangChain `ZilsClassifier`** (`zils-sdk[langchain]`, `langchain-core>=1.8.0`): native `BaseDecisionModel` with sync/async, LCEL, LangGraph routing, and LangSmith tracing.
+  - **Pydantic AI** (`zils-sdk[pydantic-ai]`), **Claude Code `PreToolUse`** tri-state `allow`/`ask`/`deny` hook (`zils guard pre-tool`), and outbound MCP `tools/call` gating (`zils guard mcp --gate-calls`).
+  - **`zils fit import`** (LangSmith, Braintrust, S3, JSONL → `fit-log.jsonl`) and direct-API confidence-gated **`cascade()`** (`abstain_below`).
+- **Promoted live hosted primitives:** `zils-clarify` (`v1`, `95.36%` held-out accuracy vs `75.54%` base; routed by default in `0.4.34+`) and `zils-approve` (`v2.1`, `95.26%` across `506` combined ToolSafe + coding-agent held-out rows).
+- **Learning Gateway live upgrades:** Added OpenRouter v1 & OpenAI v1 `/v1/decisions` support, multi-field structured JSON answering (OpenAI, Claude, Gemini), and self-serve shadow model attachment (`POST /v1/relay/questions/{site}/shadow`). See [Learning gateway](/getting-started/learning-gateway).
+
 ## SDK and CLI 0.4.31
 
 December 18, 2026

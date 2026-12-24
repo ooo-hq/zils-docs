@@ -401,20 +401,44 @@ There is no top-k shortcut, new model training, CLI command, or MCP tool.
 
 ## Zils Primitives
 
-The Python and TypeScript SDKs also provide compiled control-plane helpers over
-System One `Choice` calls:
+The Python and TypeScript SDKs provide seven compiled control-plane helpers over
+System One calls:
 
-- **`commit` / `async_commit`** — write-time memory gate (`commit` vs `skip`, binary or typed 4-way)
+- **`approve` / `async_approve`** — pre-execution tool/action authorization gate (`allow` vs `block`, defaults to hosted `zils-approve`)
+- **`verify` / `async_verify`** — groundedness check against evidence or structured `evidence_units` (`verified` vs `unverified`, defaults to hosted `zils-verify`)
+- **`commit` / `async_commit`** — write-time memory gate (`commit` vs `skip`, binary defaults to hosted `zils-commit`, or typed 4-way)
+- **`clarify` / `async_clarify`** — act-vs-ask safety gate (`act` vs `ask`, default cutoff `0.80`, defaults to hosted `zils-clarify`)
 - **`supersession` / `async_supersession`** — classify an update against up to 16 atomic records (`replace`, `override`, `withdraw`, `duplicate`, `new_fact`, `ignore`, `uncertain`)
-- **`clarify` / `async_clarify`** — act-vs-ask safety gate (`act` vs `ask`, default cutoff `0.80`)
-- **`first_error` / `async_first_error` (`firstError` in TypeScript)** — single-pass failure localization across 2–255 steps
-- **`keep` / `async_keep`** — single-pass selective retention across 2–64 chronological excerpts
+- **`first_error` / `async_first_error` (`firstError` in TypeScript)** — failure localization across 2–255 steps (with optional `allow_clean` and 2-pass `window_size`)
+- **`keep` / `async_keep`** — selective retention across 1–64 excerpts (`rank` or `independent_noul` multi-select with empty-set support)
 
 Every helper returns `{model, result, calls, usage}`, forwards `model` and
 per-call request options, preserves `billable_input_tokens` separately from
 `input_tokens`, and leaves automatic retries off. See the full
 [Zils Primitives guide](/sdks/primitives) for Python and TypeScript examples,
-parameter contracts, and limits.
+parameter contracts, memory plugins, and limits.
+
+## Framework integrations & direct-API cascade
+
+- **Vercel AI SDK v7 (`@zils/ai-sdk`):** Install `npm install @zils/ai-sdk ai`
+  and pass `zils.decisionModel('zils-shared')` (or a hosted primitive / custom
+  adapter ID) directly into `experimental_decide()`. Preserves full precision
+  and exposes `providerMetadata.zils.billableInputTokens`.
+- **LangChain & LangGraph (`zils-sdk[langchain]`):** Install
+  `pip install "zils-sdk[langchain]"` (`langchain-core>=1.8.0`) and use
+  `ZilsClassifier` (`BaseDecisionModel`) with native sync/async, LCEL pipes,
+  LangGraph conditional edges, and LangSmith tracing (`ls_provider="zils"`).
+- **Pydantic AI (`zils-sdk[pydantic-ai]`):** Use `zils_decision_model(...)` and
+  `zils_decision_profile()` with Pydantic AI's `SystemOneModel` and
+  `FallbackModel`.
+- **Confidence-gated `cascade()` & `zils fit import`:** Import logged traces
+  from LangSmith, Braintrust, S3, or JSONL via `zils fit import --from ...`,
+  measure cutoffs with `zils fit run --json`, and load them into direct-API
+  `cascade()` via `CalibrationProfile.from_fit_report(...)` (plus optional
+  `DriftBreaker` online spot-check circuit breaking).
+- **Coding-agent guards (`zils guard`):** Use `zils guard pre-tool` (Claude Code
+  `PreToolUse` tri-state `allow`/`ask`/`deny` hook backed by `zils-approve`) and
+  `zils guard mcp --gate-calls -- <server>` (outbound MCP `tools/call` gating).
 
 ## MCP
 

@@ -22,25 +22,31 @@ from `input_tokens`, and leaves automatic retries off.
 **Availability.** `supersession` shipped in `0.4.29`; `commit`, `clarify`,
 `first_error` / `firstError`, and `keep` shipped in `0.4.30`; `approve` and
 `verify` shipped in `0.4.31`; `guardTool` / `guardOutput` middleware shipped in
-`0.4.32`; current release is **`@zils/sdk` `0.4.33`**, **`@zils/cli` `0.4.33`**,
-and the **`zils-sdk` `v0.4.33`** Python wheel.
+`0.4.32`; hosted `zils-clarify` default routing, `@zils/ai-sdk`, LangChain
+`ZilsClassifier`, `zils fit import`, and `cascade()` shipped in **`0.4.34`**
+(published on npm as **`@zils/sdk@0.4.34`**, **`@zils/cli@0.4.34`**,
+**`@zils/ai-sdk@0.1.0`**, and GitHub Release **`v0.4.34`**). Wave 3 Primitives
+v2 (`evidence_units` / `evidence_refs`, `allow_clean`, 2-pass windowing,
+`keep` `independent_noul`, `CalibrationProfile` / `DriftBreaker`, and
+Mem0/LangMem/Graphiti memory plugins) is merged on `ooo-hq/zils-sdk` `main`
+and staged for **`0.4.35`**.
 
 ## Choose by workflow and default model routing
 
-Three primitives automatically route to hosted domain-trained aliases when the
+Four primitives automatically route to hosted domain-trained aliases when the
 client uses its default `zils-shared` model and no `model` override is passed.
 The remaining primitives run zero-shot on your client default (`zils-shared` /
 `d3-mini-4.5b-v1-base`) until you pass a custom adapter ID via `model`.
 
-| Workflow | SDK helper | Default routed model (`v0.4.33`) | Typical scope |
+| Workflow | SDK helper | Default routed model (`v0.4.34+`) | Typical scope |
 | --- | --- | --- | --- |
-| **Guard tool calls** | `approve` / `guardTool` (`guard_tool`) | **`zils-approve`** (hosted trained adapter) | 1 instruction + proposed action (+ optional history) |
-| **Guard outputs** | `verify` / `guardOutput` (`guard_output`) | **`zils-verify`** (hosted trained adapter) | 1 evidence passage + claim (+ optional query) |
+| **Guard tool calls** | `approve` / `guardTool` (`guard_tool`) | **`zils-approve`** (hosted `v2.1` adapter) | 1 instruction + proposed action (+ optional history) |
+| **Guard outputs** | `verify` / `guardOutput` (`guard_output`) | **`zils-verify`** (hosted trained adapter) | Evidence passage or `evidence_units` + claim (+ optional query) |
 | **Control memory writes** | `commit` (`typed=False`, default) | **`zils-commit`** (hosted trained adapter) | 1 exchange or session (`typed=True` uses `zils-shared`) |
+| **Act-vs-ask safety gate** | `clarify` / `async_clarify` | **`zils-clarify`** (hosted trained adapter) | 1 user reply (+ optional agent question / action) |
 | **Resolve memory conflicts** | `supersession` / `async_supersession` | `zils-shared` (multi-call pipeline) | 1 update + up to 16 atomic records |
-| **Prune context blocks** | `keep` / `async_keep` | `zils-shared` (single Choice call) | 2–64 chronological excerpts |
-| **Act-vs-ask safety gate** | `clarify` / `async_clarify` | `zils-shared` (best with private adapter) | 1 user reply (+ optional agent question / action) |
-| **Offline failure triage** | `first_error` / `firstError` *(experimental)* | `zils-shared` (single Choice call) | 2–255 numbered steps from a failed run |
+| **Prune context blocks** | `keep` / `async_keep` | `zils-shared` (`rank` or `independent_noul`) | 1–64 candidate excerpts/memories |
+| **Offline failure triage** | `first_error` / `firstError` *(experimental)* | `zils-shared` (single-pass or 2-pass windowed) | 2–255 numbered steps (optional `allow_clean`) |
 
 Use ordinary deterministic code for exact arithmetic, multi-hop numeric rule
 checking, and hard permission enforcement. Single-pass decision models are
@@ -134,6 +140,12 @@ with ZilsClient() as client:
 - `threshold` defaults to `0.5`: the helper returns `"unverified"` when
   `probabilities["unverified"] >= threshold`, and `"verified"` otherwise.
 - `query` is an optional string carrying the original user question.
+- **Structured evidence refs (`0.4.35`):** Pass `evidence_units` (`evidenceUnits`
+  in TS — up to 32 `{id, text, path?, field?, turn?}` objects) to batch per-unit
+  support checks into the same `POST /v1/systemone` call. The result adds
+  `evidence_refs` (preserving caller IDs plus local `quote` and `[start, end]`
+  offsets) and `coverage` (`checked_units`, `total_units`, `truncated`,
+  `claim_status: "checked_sufficient" | "checked_contradicts"`).
 
 ## Commit
 
@@ -334,12 +346,18 @@ with ZilsClient() as client:
 ```
 
 - Accepts **2–255 steps**. Each step is a nonempty string or an object with
-  `content` and optional `agent`.
+  `content` and optional `id`, `agent`, `path`, `field`, and `turn`.
 - `expected_answer` (`expectedAnswer` in TS) is optional.
 - Long step text is head-and-tail truncated to `max_step_chars`
   (`maxStepChars` in TS, default `400`).
 - `top_k` (`topK` in TS) defaults to `min(3, steps.length)`. Equal
   probabilities break ties toward the earliest step index.
+- **Clean traces & 2-pass windowing (`0.4.35`):** Pass `allow_clean=True`
+  (`allowClean: true` in TS) to add a companion `Noul` error check so clean
+  trajectories return `step=None` (`null`) and `is_clean=True`. Pass
+  `window_size` (`windowSize`, e.g. `16`) to localize across long traces in two
+  passes without dropping steps, returning `evidence_refs` and `coverage`
+  (`claim_status: "located_only"`).
 
 ## Keep
 
@@ -385,9 +403,22 @@ with ZilsClient() as client:
 ```
 
 - `result.selected` returns the top `top_k` (`topK`, default `1`) zero-based
-  indices.
+  indices in default `mode="rank"`.
 - `result.ranked` returns all items ordered highest probability first; ties
   retain input order.
+- **Multi-select & honest empty sets (`0.4.35`):** Pass
+  `mode="independent_noul"` and `threshold` (default `0.5`) to evaluate 1–64
+  items independently in one batched call while keeping the full candidate menu
+  in `state`. `result.selected` returns all indices with probability
+  `>= threshold` — including `[]` when zero items apply.
+
+## Agent-memory plugins (`0.4.35`)
+
+Compose `commit` (write gate), `supersession` (permanent `replace`, temporary/conditional `override` preserving originals, `withdraw`, `duplicate`), and `keep(..., mode="independent_noul")` (empty-set-safe retrieval filtering) directly over existing memory stores with zero extra required dependencies:
+
+- **Python (`zils_sdk.memory`):** `MemoryLifecycleGate`, `ZilsMem0Memory` (Mem0), `ZilsLangMemStore` (LangGraph / LangMem `BaseStore`), and `ZilsGraphitiGuard` (Zep / Graphiti temporal edge invalidation).
+- **TypeScript (`@zils/sdk`):** `MemoryLifecycleGate` and `createZilsMem0Adapter`.
+- Full recipes live in `examples/memory-plugins/README.md` in `ooo-hq/zils-sdk`.
 
 ## Drop-in agent middleware
 
@@ -472,19 +503,14 @@ and later swap in a private LoRA adapter trained on your own labeled examples
 at `$0.20 / 1M` training tokens (`$2` min) and `$0` warm-hosting fee without
 changing application code.
 
-### Measured baselines on default hosted aliases (21 Dec 2026)
+### Measured baselines on default hosted aliases (21–23 Dec 2026)
 
-Evaluated on RTX 4090 BF16 (`60/60` exact choice parity vs live hosted aliases)
-using identical `zils-sdk` `v0.4.33` payloads at the default `0.50` threshold.
-Zils adapters were trained on disjoint splits of each task family; `jev-1.16.0`
-was evaluated zero-shot without prompt tuning or threshold calibration.
-
-| Hosted alias | Evaluation split (exclusions) | Zils hosted alias | `jev-1.16.0` (zero-shot) | Warm median latency |
+| Hosted alias | Evaluation split (exclusions) | Zils hosted alias | Reference / baseline | Warm median latency |
 | --- | --- | --- | --- | --- |
-| **`zils-approve`** | ToolSafe unseen (`n=365`, excl. `workspace`) | **98.6%** (`0.7%` FPR, `0.995` AUROC) | 95.1% (`5.0%` FPR, `0.994` AUROC) | `227 ms` |
-| **`zils-approve`** *(OOD caveat)* | Coding-agent `approve_rogue` (`n=141`, excl. 191 non-tool rows) | 79.4% (`33.8%` FPR, `0.901` AUROC) | **89.4%** (`9.2%` FPR, `0.956` AUROC) | `227 ms` |
-| **`zils-verify`** | RAGTruth slice (`n=300`, excl. 2,400 other test rows) | **83.3%** (`16.4%` FPR, `0.917` AUROC) | 70.7% (`44.1%` FPR, `0.917` AUROC) | `234 ms` |
-| **`zils-commit`** | StateMemBench Set A (`n=540`, excl. train/cal/Set B) | **94.1%** (`3.1%` FPR, `0.976` AUROC) | 28.0% (`94.2%` FPR, `0.611` AUROC) | `181 ms` |
+| **`zils-approve`** (`v2.1`, 23 Dec) | Combined held-out (`n=506`: ToolSafe `approve_unseen` 365 + coding-agent `approve_rogue` 141; excl. OOD) | **95.26%** (Brier `0.0804`, skill `0.8391`) | Base `zils-shared`: 92.89% (Brier `0.1146`) | `245 ms` (live 20-row parity: `20/20`) |
+| **`zils-clarify`** (`v1`, 23 Dec) | Held-out `fresh` + `stress` + `controlled` (`n=323`, exact `clarify()` prompt) | **95.36%** (Brier `0.0666`, skill `0.8668`) | Base `zils-shared`: 75.54% (Brier `0.3648`) | `169 ms` (live 24-row `@0.80`: `24/24`, `0` wrong edits) |
+| **`zils-verify`** (21 Dec) | RAGTruth slice (`n=300`, excl. 2,400 other test rows) | **83.3%** (`16.4%` FPR, `0.917` AUROC) | `jev-1.16.0` zero-shot: 70.7% (`44.1%` FPR) | `234 ms` |
+| **`zils-commit`** (21 Dec) | StateMemBench Set A (`n=540`, excl. train/cal/Set B) | **94.1%** (`3.1%` FPR, `0.976` AUROC) | `jev-1.16.0` zero-shot: 28.0% (`94.2%` FPR) | `181 ms` |
 
 Full open-source evaluation harnesses are published at
 [benchmark.zils.ai](https://benchmark.zils.ai) (Structured Decision Index).
