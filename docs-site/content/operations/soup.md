@@ -126,16 +126,16 @@ A validator can also run a **weekly judge** for a pool (its `soup_weeks` setting
 
 | Part | Share | Who earns it |
 | --- | --- | --- |
-| Weekly seats | 5 × 16% | One seat for the week for each member of the weekly soup whose contribution on the sealed set is at least **0.5** points, multiplied by its rate. A fine-tune is credited with what it adds over its base, as in a nightly round. Empty and unpaid seats burn. |
+| Weekly seats | Up to 80% (`32% → 24% → 16%` / seat) | One seat for the week for each member of the weekly soup whose contribution on the sealed set is at least **0.5** points, multiplied by its rate. On a week the soup advances, each qualifying member earns up to **32%** of the pool (`32%` each for 1–2 members, capped at `80% / n` for 3–5). If the same weekly soup carries over unchanged, the per-seat cap steps down to **24%** after one week and lands on the **16%** baseline floor after two or more weeks. A fine-tune is credited with what it adds over its base, as in a nightly round. Empty and unpaid seats burn. |
 | Nightly joins | 20% | Each night, the bodies the night's soup takes in for the first time and whose contribution is at least **0.5** points (the seat floor, measured as for a nightly seat) share the 20% equally, each part multiplied by its rate. A body is paid for joining once. A night with no such body burns its 20%. |
 
-- **The judge** runs after the Monday round. It starts from that round's soup, tries adding the two best pool bodies left out of it (each joins if it lifts the soup by at least **0.5** points on the sealed set), drops a member the soup is at least 0.5 points better without, and replaces the current weekly soup only if the result beats it by the validator's bar. Otherwise the current weekly soup and its seats carry over.
+- **The judge** runs after the Monday round. It starts from that round's soup, tries adding the two best pool bodies left out of it (each joins if it lifts the soup by at least **0.5** points on the sealed set), drops a member the soup is at least 0.5 points better without, and replaces the current weekly soup only if the result beats it by the validator's bar. Otherwise the current weekly soup carries over with its seats stepped down (`32% → 24% → 16%`).
 - **Stay public:** each nightly round checks that the seated bodies' committed revisions are still public. A seat whose revision is private or gone stops for the rest of the week; a network failure does not stop it.
 - A weekly soup whose round is more than 14 days old seats nobody, so a judge that stopped running does not pay old seats.
 
 ### Pool shares
 
-The launch configuration (`zils/data/base-pools-launch.json`) gives the base pools 80% of all emissions and the adapter track, which pays miners for [customer models](/operations/customer-jobs), the other 20%. Lite and mini get 25% of all emissions each, so a trainer's seat there is 4% and a crown 5%; flash and z3 get 15% each (a seat 2.4%, a crown 3%). The four pools have 24 paid spots. Flash and z3 burn their shares until their opening blocks, which are in each validator's configuration and its published report.
+The launch configuration (`zils/data/base-pools-launch.json`) gives the base pools 80% of all emissions and the adapter track, which pays miners for [customer models](/operations/customer-jobs), the other 20%. Lite and mini get 25% of all emissions each: a fresh weekly trainer seat (32% of the pool) is 8% of emissions (stepping down to 6% and 4% on carried-over weeks), and a nightly join or crown (20%) is 5%. Flash and z3 get 15% each (a fresh weekly trainer seat is 4.8%, stepping down to 3.6% and 2.4%; a nightly join or crown is 3%). Each pool holds up to five seats. Flash and z3 burn their shares until their opening blocks, which are in each validator's configuration and its published report.
 
 ## What validators publish
 
