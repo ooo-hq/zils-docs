@@ -22,14 +22,16 @@ from `input_tokens`, and leaves automatic retries off.
 **Availability.** `supersession` shipped in `0.4.29`; `commit`, `clarify`,
 `first_error` / `firstError`, and `keep` shipped in `0.4.30`; `approve` and
 `verify` shipped in `0.4.31`; `guardTool` / `guardOutput` middleware shipped in
-`0.4.32`; hosted `zils-clarify` default routing, `@zils/ai-sdk`, LangChain
-`ZilsClassifier`, `zils fit import`, and `cascade()` shipped in **`0.4.34`**
-(published on npm as **`@zils/sdk@0.4.34`**, **`@zils/cli@0.4.34`**,
-**`@zils/ai-sdk@0.1.0`**, and GitHub Release **`v0.4.34`**). Wave 3 Primitives
-v2 (`evidence_units` / `evidence_refs`, `allow_clean`, 2-pass windowing,
-`keep` `independent_noul`, `CalibrationProfile` / `DriftBreaker`, and
-Mem0/LangMem/Graphiti memory plugins) is merged on `ooo-hq/zils-sdk` `main`
-and staged for **`0.4.35`**.
+`0.4.32`; hosted `zils-clarify` default routing, `@zils/ai-sdk@0.1.0`, LangChain
+`ZilsClassifier`, `zils fit import`, and `cascade()` shipped in `0.4.34`; and
+Wave 3 Primitives v2 (`evidence_units` / `evidence_refs`, `allow_clean`, 2-pass
+windowing, `keep` `independent_noul`, `CalibrationProfile` / `DriftBreaker`, and
+Mem0/LangMem/Graphiti memory plugins) is published in **`0.4.35`**
+(**`@zils/sdk@0.4.35`**, **`@zils/cli@0.4.35`**, and
+[GitHub Release `v0.4.35`](https://github.com/ooo-hq/zils-sdk/releases/tag/v0.4.35)).
+See the interactive 6-step support-agent walkthrough at
+[zils.ai/examples](https://zils.ai/examples) (runnable Node and Python code in
+`examples/support-agent` in `ooo-hq/zils-sdk`).
 
 ## Choose by workflow and default model routing
 

@@ -32,7 +32,9 @@ API aliases. Use the exact values the service returns.
 
 - A **profile ID** such as `d3-mini-4.5b-v1` names a base for training jobs.
 - An **inference model ID** names something you can call. `zils-shared` is the shared
-  z3-mini base; a trained model gets its own ID when activation reaches `ready`.
+  z3-mini base; `zils-approve`, `zils-verify`, `zils-commit`, and `zils-clarify` are
+  hosted domain-trained aliases used by default in [Zils Primitives](/sdks/primitives);
+  a trained model gets its own ID when activation reaches `ready`.
   List yours with the [model listing](/getting-started/quickstart#_2-list-available-models).
 - A profile ID is not an inference model ID.
 

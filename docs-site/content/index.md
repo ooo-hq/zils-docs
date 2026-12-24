@@ -48,7 +48,7 @@ You can start with an available model without training anything. An **adapter** 
 | Pay from a Bittensor hotkey | Gamma on subnet 127, no account or API key; see [pay with gamma](/api/gamma) |
 | Training | On the website, the CLI, a coding agent over MCP, or `zils fit train`; open tier free, private $0.20 per million tokens. See the [training workflow](/training/shared-queue) |
 | Price | $0.04 per million logical input tokens, output and custom adapter warm hosting free. Prepaid top-ups start at $5. See [pricing and limits](/getting-started/pricing) |
-| SDKs and CLI | `npm install -g @zils/cli` and `npm install @zils/sdk` (TypeScript, 0.4.18); the Python SDK is available from source. See [SDKs and CLI](/sdks/overview) |
+| SDKs and CLI | `npm install -g @zils/cli` (`0.4.35`), `npm install @zils/sdk` (`0.4.35`), `npm install @zils/ai-sdk` (`0.1.0`, Vercel AI SDK v7), and Python `zils_sdk` wheels on [GitHub Releases](https://github.com/ooo-hq/zils-sdk/releases). See [SDKs and CLI](/sdks/overview) and [Zils Primitives](/sdks/primitives) |
 | Find where Zils fits | `npx -y @zils/cli fit agent` in your project, or `zils fit` |
 | Mining | Commit a model body to a [soup pool](/operations/soup) with `zils-miner`, installed by `curl -fsSL https://zils.ai/install.sh \| sh`, or [train customer jobs](/operations/customer-jobs) |
 | Validating | See [Run a validator](/operations/validators) |

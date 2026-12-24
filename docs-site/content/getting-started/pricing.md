@@ -11,13 +11,28 @@ description: What decisions and training cost, how credit works, and the request
 | Training, private | $0.20 per million training tokens, with a $2 minimum per run |
 | Training, open tier | Free, within the [open-tier limits](#open-tier) |
 
-Billing is prepaid. Top up with **$5, $20, $50 or $100**; all API keys on an account
-share its balance. The first paid top-up includes one training run: it covers the
-$2 minimum without using purchased credit, and tokens above that are charged. Self-serve
-prepaid accounts have no subscriptions, model-slot fees, or automatic recharges. Teams
-that need managed Learning Gateway access, invoiced billing, higher throughput, or
-dedicated capacity can request the Production ($299/month, includes $150/month usage
+Billing is prepaid. Top up with **$5, $20, $50 or $100** on
+[Billing](https://zils.ai/billing); all API keys on an account share its balance.
+The first paid top-up includes one training run: it covers the $2 minimum without
+using purchased credit, and tokens above that are charged. Self-serve prepaid
+accounts have no subscriptions or model-slot fees. Teams that need managed
+Learning Gateway access, invoiced billing, higher throughput, or dedicated
+capacity can request the Production ($299/month, includes $150/month usage
 credit) or Dedicated / VPC plans via [contact](https://zils.ai/contact).
+
+- **Opt-in auto-recharge (off by default):** You can save a card via Stripe on
+  [Billing](https://zils.ai/billing) and enable automatic top-ups when your
+  balance drops below a chosen trigger (`$1`, `$5`, `$10`, `$25`, or `$50`),
+  recharging `$5`, `$20`, `$50`, or `$100` up to a monthly spend cap (`$20`–`$1,000`).
+  Auto-recharge enforces a 5-minute cooldown, allows one in-flight charge at a
+  time, and pauses automatically on card decline, required authentication,
+  monthly cap reached, or payment dispute.
+- **Starter credit (when enabled):** When promotional starter credit is active,
+  eligible new signed-in accounts with a confirmed non-disposable email address
+  and no prior paid top-up can claim a one-time inference-only grant on
+  [Billing](https://zils.ai/billing) (subject to a daily grant cap). Starter
+  credit is spent before purchased credit on inference and cannot pay for private
+  GPU training runs.
 
 A Bittensor hotkey can pay with gamma instead of an account: 1 gamma buys $1.00 of credit
 at the same prices. See [pay with gamma](/api/gamma).

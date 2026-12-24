@@ -60,7 +60,7 @@ tokens, signed image read URLs and raw held-out predictions are never returned.
 Image requests use the existing prepaid account, rate limits and API keys. The
 `usage.billable_input_tokens` meter counts the model's processed visual tokens plus
 one canonical copy of the supplied state and question. It excludes asset IDs,
-filenames, model routing and internal prompt wrappers. Decisions cost $0.06 per million
+filenames, model routing and internal prompt wrappers. Decisions cost $0.04 per million
 billable input tokens ([pricing](/getting-started/pricing)); `usage.input_tokens` remains the full processed context used for
 resource limits. Credit is reserved before prediction and settled once on success;
 a failed prediction releases its reservation. Insufficient credit returns 402.
