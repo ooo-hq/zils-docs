@@ -74,6 +74,7 @@ export default defineConfig({
         { text: 'Prepare a dataset', link: '/training/data' },
         { text: 'Understand the result', link: '/training/results' },
         { text: 'Train from the CLI', link: '/training/cli' },
+        { text: 'Move from OpenAI fine-tuning', link: '/training/openai-migration' },
         { text: 'Train on images', link: '/training/images' },
         { text: 'Training workflow', link: '/training/shared-queue' },
         { text: 'Model versions & upgrades', link: '/training/versions' },
