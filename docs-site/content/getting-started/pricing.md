@@ -39,8 +39,10 @@ at the same prices. See [pay with gamma](/api/gamma).
 
 ## What counts as an input token
 
-A decision request is charged for its logical input: the shared `state` once, plus
-each question once. Usage records show the billed input tokens for every request.
+A decision request is charged per question for its logical input (`state` plus that
+question), excluding prompt templates and output tokens. Sending multiple questions
+in one request costs the same as sending them separately. Usage records show the
+billed input tokens for every request.
 
 A training job reserves the $2 minimum when it leaves uploading. Validation then
 measures the job's workload, and the reservation rises to the full price before
