@@ -48,8 +48,18 @@ zils login
 ```
 
 Then run the `zils train submit` command that `prepare` printed. It trains privately on Zils
-workers for $0.20 per million training tokens, with a $2 minimum. You get a model only if it
-passes the accuracy bar on the test file.
+workers for $0.20 per million training tokens, with a $2 minimum; your first $5 prepaid top-up
+on [Billing](https://zils.ai/billing) includes one private training run ($2 minimum covered),
+leaving the full $5 for inference at $0.04 per million logical input tokens (output tokens and
+warm adapter hosting are free). You get a model only if it passes the accuracy bar on the test
+file.
+
+Qualifying private adapters can also be downloaded onto the open `d3-mini` base so a provider
+deprecation cannot shut down your classifier again:
+
+```sh
+zils train download JOB_ID --out ./accepted-model
+```
 
 ## 4. Compare, then switch
 
@@ -57,5 +67,14 @@ Ask the new model the same recent examples you saved in step 1, and compare both
 with the correct labels. Do not compare the two on the test file from step 2: the OpenAI model
 was trained on those rows, so its score there would be too high.
 
+To run that comparison in one step, use the zero-dependency
+[`compare_openai_ft.py`](https://github.com/ooo-hq/zils-sdk/tree/main/examples/openai-migration)
+script: snapshot your live `ft:` model with `--save-openai openai-baseline.jsonl` before
+14 January, then pass `--template zils-training/<name>/test.jsonl` and `--load-openai` to diff
+accuracy, confidence cutoffs, latency, cost and disagreements.
+
 Send the new model the same shape it was trained on, which is `state` and `question` in
 `test.jsonl`. Keep your current model as a fallback until you are satisfied with the results.
+
+Short on time before 14 January? Share your decision schema (no data export needed to start) at
+[zils.ai/contact](https://zils.ai/contact) to run a side-by-side comparison.
